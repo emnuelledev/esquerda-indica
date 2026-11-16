@@ -1,7 +1,7 @@
 <?php
 /**
  * @var string $tipo @var array $x @var string $status @var ?string $arquivadoMotivo @var bool $podeEditar
- * @var bool $moderacao @var ?array $ultima @var ?array $organizacao @var ?array $iniciativa @var array $iniciativas @var array $eventos
+ * @var bool $moderacao @var ?array $ultima @var array $analises @var ?array $organizacao @var ?array $iniciativa @var array $iniciativas @var array $eventos
  */
 $t = comunidade_tipo($tipo);
 $img = comunidade_imagem_url($x);
@@ -106,8 +106,27 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
   </section>
 <?php endif; ?>
 
+<?php if (!empty($analises)): ?>
+  <section class="bloco-info">
+    <h2>Histórico de análises</h2>
+    <p class="campo-ajuda">Só quem mantém esta publicação e a equipe veem este histórico.</p>
+    <?php foreach ($analises as $h): ?>
+      <div class="registro">
+        <div class="registro-topo">
+          <span class="registro-titulo"><span class="etiqueta<?= $h['status'] === 'aprovada' ? ' etiqueta-verde' : ($h['status'] === 'rejeitada' ? ' etiqueta-vermelha' : '') ?>"><?= e(COMUNIDADE_REVISAO_STATUS[$h['status']] ?? $h['status']) ?></span> <?= $h['primeiro_envio'] ? 'Envio' : 'Alteração' ?></span>
+          <span class="registro-data"><?= e(data_br($h['enviado_em'] ?: $h['criado_em'])) ?></span>
+        </div>
+        <?php if ($h['status'] === 'rejeitada' && $h['justificativa']): ?><p class="registro-texto">Motivo: <?= e($h['justificativa']) ?></p><?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+  </section>
+<?php endif; ?>
+
 <div class="secao">
   <div class="botoes">
+    <?php if ($moderacao): ?>
+      <a class="botao botao-secundario" href="<?= e(url('admin/comunidade/item', ['tipo' => $tipo, 'id' => $x['id']])) ?>"><?= icon('admin') ?> Gerenciar no painel</a>
+    <?php endif; ?>
     <?php if ($podeEditar): ?>
       <a class="botao botao-secundario" href="<?= e(comunidade_url_edicao($tipo, (int)$x['id'])) ?>"><?= icon('editar') ?> Editar</a>
       <a class="botao botao-secundario" href="<?= e(url('conta/publicacoes', ['ver' => $tipo])) ?>"><?= icon('caixa') ?> Minhas publicações</a>

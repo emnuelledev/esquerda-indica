@@ -4,7 +4,7 @@ $u = usuario_atual();
 $tituloPagina = isset($titulo) && $titulo ? $titulo . ' | Esquerda Indica' : 'Esquerda Indica';
 $aba = $aba ?? '';
 $semAbas = !empty($semAbas) || !$u;
-$pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'") : 0;
+$pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'") + comunidade_pendencias() : 0;
 ?><!doctype html>
 <html lang="pt-BR">
 <head>

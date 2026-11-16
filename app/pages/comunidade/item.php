@@ -15,7 +15,10 @@ $x = one(comunidade_select($tipo) . ' WHERE x.id = ?', [(int)$param]);
 
 $podeEditar = comunidade_pode_editar($u, $tipo, $item);
 $ultima = null;
+$analises = [];
 if ($podeEditar || pode_moderar($u)) {
+    // Histórico de envios e decisões, para quem mantém o conteúdo (sem o nome de quem moderou)
+    $analises = array_values(array_filter(comunidade_revisoes($tipo, (int)$item['id']), fn($r) => $r['status'] !== 'rascunho'));
     $ultima = comunidade_revisoes($tipo, (int)$item['id'])[0] ?? null;
 }
 
@@ -51,6 +54,7 @@ render('comunidade/item', [
     'podeEditar' => $podeEditar,
     'moderacao' => pode_moderar($u),
     'ultima' => $ultima,
+    'analises' => $analises,
     'organizacao' => $organizacao,
     'iniciativa' => $iniciativa,
     'iniciativas' => $iniciativas,

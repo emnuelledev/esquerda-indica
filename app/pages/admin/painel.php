@@ -12,6 +12,7 @@ $excluidos = (int)val("SELECT COUNT(*) FROM historico WHERE acao IN ('exclusao_u
 $ultimos = all('SELECT * FROM historico ORDER BY id DESC LIMIT 8');
 $vagasNoAr = (int)val("SELECT COUNT(*) FROM vagas v JOIN usuarios u ON u.id = v.usuario_id WHERE " . VAGA_VISIVEL);
 $empresas = (int)val("SELECT COUNT(*) FROM usuarios WHERE papel = 'usuario' AND cnpj IS NOT NULL");
+$comunidadePendentes = comunidade_pendencias();
 
 render('admin/painel', [
     'titulo' => 'Administração',
@@ -23,5 +24,6 @@ render('admin/painel', [
     'ultimos' => $ultimos,
     'vagasNoAr' => $vagasNoAr,
     'empresas' => $empresas,
+    'comunidadePendentes' => $comunidadePendentes,
     'eu' => $eu,
 ]);
