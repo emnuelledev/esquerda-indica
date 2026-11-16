@@ -94,8 +94,11 @@ function criar_usuario(string $papel = 'usuario', string $status = 'ativo'): arr
 {
     static $n = 0;
     $n++;
+    // Senha de todas as contas de teste: senha1234 (custo baixo só para os testes serem rápidos)
+    static $hash = null;
+    $hash ??= password_hash('senha1234', PASSWORD_BCRYPT, ['cost' => 4]);
     q("INSERT INTO usuarios (email, senha_hash, papel, status, responsavel, lgpd_aceite_em) VALUES (?, ?, ?, ?, ?, NOW())",
-        ["pessoa$n@teste.local", 'x', $papel, $status, "Pessoa $n"]);
+        ["pessoa$n@teste.local", $hash, $papel, $status, "Pessoa $n"]);
     return one('SELECT * FROM usuarios WHERE id = ?', [(int)db()->lastInsertId()]);
 }
 
@@ -113,7 +116,7 @@ function dados_organizacao(array $extra = []): array
 {
     return $extra + local_teste() + [
         'nome' => 'Coletivo de Teste', 'natureza' => 'coletivo', 'resumo' => 'Resumo da organização de teste.',
-        'descricao' => 'Descrição completa da organização de teste.', 'categoria_id' => categoria_teste(),
+        'descricao' => 'Descrição completa da organização de teste, com o que ela faz e como participar.', 'categoria_id' => categoria_teste(),
         'abrangencia' => 'local', 'imagem' => null, 'site' => 'https://exemplo.org', 'instagram' => null,
         'email_publico' => null, 'telefone_publico' => null, 'link_extra' => null,
     ];
@@ -123,7 +126,7 @@ function dados_iniciativa(array $extra = []): array
 {
     return $extra + local_teste() + [
         'nome' => 'Horta Comunitária', 'resumo' => 'Resumo da iniciativa de teste.',
-        'descricao' => 'Descrição completa da iniciativa de teste.', 'categoria_id' => categoria_teste(),
+        'descricao' => 'Descrição completa da iniciativa de teste, com o que ela faz e como participar.', 'categoria_id' => categoria_teste(),
         'abrangencia' => 'local', 'imagem' => null, 'organizacao_id' => null, 'site' => null, 'instagram' => null,
         'email_publico' => null, 'link_participacao' => 'https://exemplo.org/participe',
     ];
@@ -132,7 +135,7 @@ function dados_iniciativa(array $extra = []): array
 function dados_evento(array $extra = []): array
 {
     return $extra + local_teste() + [
-        'nome' => 'Roda de Conversa', 'descricao' => 'Descrição completa do evento de teste.', 'categoria_id' => categoria_teste(),
+        'nome' => 'Roda de Conversa', 'descricao' => 'Descrição completa do evento de teste, com a programação e como participar.', 'categoria_id' => categoria_teste(),
         'inicio_em' => date('Y-m-d H:i:s', strtotime('+7 days 19:00')), 'fim_em' => null, 'fuso' => 'America/Sao_Paulo',
         'modalidade' => 'presencial', 'local_publico' => 'Praça Central', 'link_inscricao' => 'https://exemplo.org/inscricao',
         'imagem' => null, 'organizacao_id' => null, 'iniciativa_id' => null,
@@ -151,6 +154,78 @@ function revisao_pendente(string $tipo, int $id): int
 {
     $col = comunidade_tipo($tipo)['coluna'];
     return (int)val("SELECT id FROM comunidade_revisoes WHERE $col = ? AND status = 'pendente' ORDER BY id DESC LIMIT 1", [$id]);
+}
+
+/* ========== Testes de HTTP (o app de verdade, num servidor embutido) ========== */
+
+/** Sobe o servidor embutido uma única vez, com o banco de teste. Devolve o endereço base. */
+function servidor_teste(): string
+{
+    static $base = null;
+    if ($base) return $base;
+    $porta = 18000 + random_int(0, 999);
+    $cmd = [PHP_BINARY, '-S', "127.0.0.1:$porta", '-t', APP_ROOT . '/public', APP_ROOT . '/tests/servidor.php'];
+    $proc = proc_open($cmd, [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+    if (!is_resource($proc)) throw new RuntimeException('Não foi possível subir o servidor de teste.');
+    register_shutdown_function(function () use ($proc) { proc_terminate($proc); });
+    $base = "http://127.0.0.1:$porta";
+    for ($i = 0; $i < 50; $i++) {
+        if (@fsockopen('127.0.0.1', $porta)) return $base;
+        usleep(100000);
+    }
+    throw new RuntimeException('O servidor de teste não respondeu.');
+}
+
+/** Um "navegador": guarda os cookies da sessão entre as requisições. */
+function navegador(): array
+{
+    return ['cookies' => tempnam(sys_get_temp_dir(), 'ei')];
+}
+
+/**
+ * Faz uma requisição e devolve ['status', 'corpo', 'local' (Location)]. Não segue redirecionamentos.
+ * $dados é enviado como formulário; arquivos com CURLFile.
+ */
+function http(array $nav, string $metodo, string $caminho, array $dados = []): array
+{
+    $c = curl_init(servidor_teste() . $caminho);
+    curl_setopt_array($c, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HEADER => true,
+        CURLOPT_COOKIEJAR => $nav['cookies'],
+        CURLOPT_COOKIEFILE => $nav['cookies'],
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_TIMEOUT => 20,
+    ]);
+    if ($metodo === 'POST') {
+        curl_setopt($c, CURLOPT_POST, true);
+        $temArquivo = (bool)array_filter($dados, fn($v) => $v instanceof CURLFile);
+        curl_setopt($c, CURLOPT_POSTFIELDS, $temArquivo ? $dados : http_build_query($dados));
+    }
+    $resp = (string)curl_exec($c);
+    $status = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
+    $tamCab = (int)curl_getinfo($c, CURLINFO_HEADER_SIZE);
+    curl_close($c);
+    $cab = substr($resp, 0, $tamCab);
+    $local = preg_match('/^Location:\s*(\S+)/mi', $cab, $m) ? $m[1] : null;
+    return ['status' => $status, 'corpo' => substr($resp, $tamCab), 'local' => $local, 'cabecalho' => $cab];
+}
+
+/** Token CSRF da sessão do navegador (lido da meta tag do layout). */
+function csrf(array $nav): string
+{
+    $r = http($nav, 'GET', '/privacidade');
+    if (!preg_match('/<meta name="csrf" content="([^"]+)"/', $r['corpo'], $m)) throw new FalhaTeste('Token CSRF não encontrado');
+    return html_entity_decode($m[1]);
+}
+
+/** Navegador já logado com a conta indicada (senha de teste: senha1234). */
+function logar(array $u): array
+{
+    $nav = navegador();
+    $r = http($nav, 'POST', '/entrar', ['_csrf' => csrf($nav), 'email' => $u['email'], 'senha' => 'senha1234']);
+    if ($r['status'] !== 303 || str_contains((string)$r['local'], 'entrar')) throw new FalhaTeste('Login falhou para ' . $u['email']);
+    return $nav;
 }
 
 /* ========== Execução ========== */

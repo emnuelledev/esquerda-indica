@@ -115,4 +115,68 @@ foreach ($empresas as $nome => [$razao, $vagas]) {
     }
 }
 
+// Comunidade: organizações e iniciativas fictícias, publicadas pelo sistema, mais uma em análise e uma rejeitada
+$local = fn(string $cidade, string $uf) => one('SELECT c.id AS cidade_id, c.estado_id FROM cidades c JOIN estados e ON e.id = c.estado_id WHERE c.nome = ? AND e.uf = ?', [$cidade, $uf]) ?? ['cidade_id' => null, 'estado_id' => null];
+$cat = fn(string $nome) => (int)val('SELECT id FROM comunidade_categorias WHERE nome = ?', [$nome]);
+$autor = one("SELECT * FROM usuarios WHERE email LIKE '%@exemplo.com' ORDER BY id LIMIT 1");
+$publicar = function (string $tipo, array $d, ?string $decisao = 'aprovar') use ($autor) {
+    $r = comunidade_salvar($autor, $tipo, null, $d, true);
+    $t = comunidade_tipo($tipo);
+    if ($decisao === 'aprovar') {
+        transacao(fn() => comunidade_aplicar_aprovacao($tipo, $r['id'], $r['revisao_id'], null, 'Dados de exemplo'));
+    } elseif ($decisao === 'rejeitar') {
+        q("UPDATE comunidade_revisoes SET status = 'rejeitada', justificativa = ?, decidido_em = NOW() WHERE id = ?", ['Exemplo: inclua um contato ou link de participação que funcione.', $r['revisao_id']]);
+        q("UPDATE {$t['tabela']} SET status = 'rejeitado' WHERE id = ?", [$r['id']]);
+    }
+    return $r['id'];
+};
+$base = ['imagem' => null, 'site' => null, 'instagram' => null, 'email_publico' => null];
+if ($autor && $cat('Cultura e arte')) {
+    $org = $publicar('organizacao', $base + $local('Juiz de Fora', 'MG') + [
+        'nome' => 'Associação Cultural Bairro Vivo', 'natureza' => 'associacao', 'categoria_id' => $cat('Cultura e arte'), 'abrangencia' => 'local',
+        'resumo' => 'Oficinas de arte, cineclube e biblioteca comunitária no bairro.',
+        'descricao' => "Fundada por moradores em 2015, a associação mantém uma biblioteca comunitária, um cineclube mensal e oficinas gratuitas de música e grafite para jovens.\n\nAs atividades são abertas a toda a comunidade.",
+        'telefone_publico' => null, 'link_extra' => null, 'site' => 'https://exemplo.org/bairrovivo',
+    ]);
+    q("INSERT INTO organizacao_membros (organizacao_id, usuario_id, papel, status, decidido_em) VALUES (?, ?, 'responsavel', 'ativo', NOW())
+        ON DUPLICATE KEY UPDATE status = 'ativo'", [$org, $autor['id']]);
+    $publicar('organizacao', $base + ['estado_id' => null, 'cidade_id' => null] + [
+        'nome' => 'Rede Nacional de Cozinhas Solidárias', 'natureza' => 'movimento', 'categoria_id' => $cat('Agroecologia e segurança alimentar'), 'abrangencia' => 'nacional',
+        'resumo' => 'Articulação de cozinhas comunitárias que servem refeições gratuitas.',
+        'descricao' => 'A rede conecta cozinhas solidárias de várias cidades para trocar receitas, organizar doações de alimentos da agricultura familiar e formar novas equipes voluntárias.',
+        'telefone_publico' => null, 'link_extra' => null, 'instagram' => 'cozinhas.exemplo',
+    ]);
+    $publicar('iniciativa', $base + $local('Juiz de Fora', 'MG') + [
+        'nome' => 'Cineclube na Praça', 'categoria_id' => $cat('Cultura e arte'), 'abrangencia' => 'local', 'organizacao_id' => $org,
+        'resumo' => 'Sessões de cinema brasileiro ao ar livre, com debate depois do filme.',
+        'descricao' => 'Toda primeira sexta-feira do mês, a praça vira cinema. Trazemos filmes nacionais, curtas de realizadores da cidade e uma roda de conversa no final. Traga sua cadeira!',
+        'link_participacao' => 'https://exemplo.org/cineclube',
+    ]);
+    $publicar('iniciativa', $base + $local('Belo Horizonte', 'MG') + [
+        'nome' => 'Cursinho Popular Paulo Freire', 'categoria_id' => $cat('Educação e formação política'), 'abrangencia' => 'local', 'organizacao_id' => null,
+        'resumo' => 'Preparação gratuita para o Enem com professores voluntários.',
+        'descricao' => 'Aulas de segunda a sexta à noite para estudantes de escola pública e trabalhadores. Também precisamos de professores voluntários de matemática e física.',
+        'link_participacao' => 'https://exemplo.org/cursinho', 'email_publico' => 'cursinho@exemplo.org',
+    ]);
+    $publicar('iniciativa', $base + ['estado_id' => $local('São Paulo', 'SP')['estado_id'], 'cidade_id' => null] + [
+        'nome' => 'Mutirão de Agroflorestas', 'categoria_id' => $cat('Meio ambiente e clima'), 'abrangencia' => 'estadual', 'organizacao_id' => null,
+        'resumo' => 'Mutirões mensais para plantar agroflorestas em assentamentos.',
+        'descricao' => 'Organizamos mutirões em assentamentos do estado para implantar sistemas agroflorestais, com formação prática para quem nunca plantou.',
+        'link_participacao' => 'https://exemplo.org/mutirao',
+    ]);
+    $publicar('iniciativa', $base + $local('Juiz de Fora', 'MG') + [
+        'nome' => 'Horta do Morro (em análise)', 'categoria_id' => $cat('Agroecologia e segurança alimentar'), 'abrangencia' => 'local', 'organizacao_id' => null,
+        'resumo' => 'Exemplo de publicação aguardando a análise da equipe.',
+        'descricao' => 'Esta iniciativa de exemplo está pendente. Ela aparece em Minhas publicações de quem cadastrou, mas não na Comunidade.',
+        'link_participacao' => 'https://exemplo.org/horta',
+    ], null);
+    $publicar('iniciativa', $base + $local('Juiz de Fora', 'MG') + [
+        'nome' => 'Feira de Trocas (rejeitada)', 'categoria_id' => $cat('Economia solidária e cooperativismo'), 'abrangencia' => 'local', 'organizacao_id' => null,
+        'resumo' => 'Exemplo de publicação que não foi aprovada, com o motivo.',
+        'descricao' => 'Esta iniciativa de exemplo foi rejeitada. Quem cadastrou vê o motivo em Minhas publicações e pode corrigir e reenviar.',
+        'link_participacao' => 'https://exemplo.org/feira',
+    ], 'rejeitar');
+}
+
 echo "Perfis de exemplo criados. Senha de todos: senha1234\n";
+if ($autor) echo "Publicações da Comunidade de exemplo em nome de {$autor['email']}.\n";
