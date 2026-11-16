@@ -146,12 +146,35 @@ if ($autor && $cat('Cultura e arte')) {
         'descricao' => 'A rede conecta cozinhas solidárias de várias cidades para trocar receitas, organizar doações de alimentos da agricultura familiar e formar novas equipes voluntárias.',
         'telefone_publico' => null, 'link_extra' => null, 'instagram' => 'cozinhas.exemplo',
     ]);
-    $publicar('iniciativa', $base + $local('Juiz de Fora', 'MG') + [
+    $cineclube = $publicar('iniciativa', $base + $local('Juiz de Fora', 'MG') + [
         'nome' => 'Cineclube na Praça', 'categoria_id' => $cat('Cultura e arte'), 'abrangencia' => 'local', 'organizacao_id' => $org,
         'resumo' => 'Sessões de cinema brasileiro ao ar livre, com debate depois do filme.',
         'descricao' => 'Toda primeira sexta-feira do mês, a praça vira cinema. Trazemos filmes nacionais, curtas de realizadores da cidade e uma roda de conversa no final. Traga sua cadeira!',
         'link_participacao' => 'https://exemplo.org/cineclube',
     ]);
+    $evento = ['imagem' => null, 'fuso' => 'America/Sao_Paulo', 'fim_em' => null, 'organizacao_id' => null, 'iniciativa_id' => null];
+    $publicar('evento', array_merge($evento, $local('Juiz de Fora', 'MG'), [
+        'nome' => 'Sessão de cinema: curtas da cidade', 'categoria_id' => $cat('Cultura e arte'), 'modalidade' => 'presencial',
+        'descricao' => 'Exibição de cinco curtas de realizadores da cidade, seguida de conversa com quem fez os filmes. Entrada livre.',
+        'inicio_em' => date('Y-m-d 19:00:00', strtotime('+6 days')), 'fim_em' => date('Y-m-d 21:30:00', strtotime('+6 days')),
+        'local_publico' => 'Praça da Estação', 'link_inscricao' => null, 'organizacao_id' => $org, 'iniciativa_id' => $cineclube,
+    ]));
+    $publicar('evento', array_merge($evento, ['estado_id' => null, 'cidade_id' => null, 'local_publico' => null] + [
+        'nome' => 'Live: como montar uma cozinha solidária', 'categoria_id' => $cat('Agroecologia e segurança alimentar'), 'modalidade' => 'online',
+        'descricao' => 'Transmissão aberta com quem já organiza cozinhas comunitárias: custos, voluntariado, doações e cuidados com alimentos.',
+        'inicio_em' => date('Y-m-d 20:00:00', strtotime('+12 days')), 'link_inscricao' => 'https://exemplo.org/live',
+    ]));
+    $publicar('evento', array_merge($evento, $local('Belo Horizonte', 'MG'), [
+        'nome' => 'Aulão de revisão para o Enem', 'categoria_id' => $cat('Educação e formação política'), 'modalidade' => 'hibrido',
+        'descricao' => 'Aulão gratuito com professores voluntários do cursinho popular, com transmissão ao vivo para quem não puder ir.',
+        'inicio_em' => date('Y-m-d 09:00:00', strtotime('+20 days')), 'fim_em' => date('Y-m-d 17:00:00', strtotime('+20 days')),
+        'local_publico' => 'Escola Estadual Central, auditório', 'link_inscricao' => 'https://exemplo.org/aulao',
+    ]));
+    $publicar('evento', array_merge($evento, $local('Juiz de Fora', 'MG'), [
+        'nome' => 'Plenária de moradores (já aconteceu)', 'categoria_id' => $cat('Moradia e direito à cidade'), 'modalidade' => 'presencial',
+        'descricao' => 'Exemplo de evento encerrado: ele continua consultável na aba Encerrados, como histórico.',
+        'inicio_em' => date('Y-m-d 19:00:00', strtotime('-15 days')), 'local_publico' => 'Salão da associação', 'link_inscricao' => null,
+    ]));
     $publicar('iniciativa', $base + $local('Belo Horizonte', 'MG') + [
         'nome' => 'Cursinho Popular Paulo Freire', 'categoria_id' => $cat('Educação e formação política'), 'abrangencia' => 'local', 'organizacao_id' => null,
         'resumo' => 'Preparação gratuita para o Enem com professores voluntários.',
