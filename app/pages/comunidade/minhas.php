@@ -4,7 +4,7 @@
  * o motivo de rejeição e as ações de enviar rascunho e arquivar.
  */
 $eu = exigir_login();
-$tipos = ['iniciativa', 'organizacao'];
+$tipos = ['iniciativa', 'organizacao', 'evento'];
 $ver = in_array(input('ver'), $tipos, true) ? (string)input('ver') : 'iniciativa';
 
 if (is_post()) {

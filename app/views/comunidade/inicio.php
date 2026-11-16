@@ -1,6 +1,10 @@
 <?php
 /** @var ?array $u @var string $q @var array $secoes */
-$rotulos = ['iniciativa' => ['Iniciativas', 'Projetos e ações da comunidade', 'comunidade'], 'organizacao' => ['Organizações', 'Associações, movimentos e coletivos', 'predio']];
+$rotulos = [
+    'evento' => ['Próximos eventos', 'Atos, encontros, oficinas e transmissões', 'relogio'],
+    'iniciativa' => ['Iniciativas', 'Projetos e ações da comunidade', 'comunidade'],
+    'organizacao' => ['Organizações', 'Associações, movimentos e coletivos', 'predio'],
+];
 ?>
 <section class="com-capa-intro">
   <h1 class="secao-titulo">Comunidade</h1>
@@ -41,7 +45,7 @@ $rotulos = ['iniciativa' => ['Iniciativas', 'Projetos e ações da comunidade', 
     <div class="secao-cabeca">
       <h2 class="secao-titulo"><?= e($rotulos[$tipo][0]) ?></h2>
       <?php if ($s['total'] > count($s['itens'])): ?>
-        <a class="secao-link" href="<?= e(url(comunidade_tipo($tipo)['rota'], ['q' => $q])) ?>">Ver <?= $q !== '' ? 'os ' . numero($s['total']) : 'todas' ?></a>
+        <a class="secao-link" href="<?= e(url(comunidade_tipo($tipo)['rota'], ['q' => $q])) ?>">Ver <?= $q !== '' ? 'os ' . numero($s['total']) : ($tipo === 'evento' ? 'todos' : 'todas') ?></a>
       <?php endif; ?>
     </div>
     <div class="com-lista">
@@ -55,7 +59,7 @@ $rotulos = ['iniciativa' => ['Iniciativas', 'Projetos e ações da comunidade', 
     <?= icon('comunidade') ?>
     <?php if ($q !== ''): ?>
       <h2>Nada encontrado</h2>
-      <p>Nenhuma iniciativa ou organização com "<?= e($q) ?>". Tente outra palavra.</p>
+      <p>Nenhum evento, iniciativa ou organização com "<?= e($q) ?>". Tente outra palavra.</p>
     <?php else: ?>
       <h2>A Comunidade está começando</h2>
       <p>Cadastre a sua iniciativa ou organização. Depois da análise da equipe, ela aparece aqui.</p>

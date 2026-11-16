@@ -21,12 +21,22 @@ if ($podeEditar || pode_moderar($u)) {
 
 // Relações: só conteúdo publicado aparece
 $organizacao = null;
+$iniciativa = null;
 $iniciativas = [];
-if ($tipo === 'iniciativa' && $x['organizacao_id']) {
+$eventos = [];
+if ($tipo !== 'organizacao' && $x['organizacao_id']) {
     $organizacao = one(comunidade_select('organizacao', 'x') . ' WHERE x.id = ? AND ' . comunidade_sql_visivel('x'), [$x['organizacao_id']]);
+}
+if ($tipo === 'evento' && $x['iniciativa_id']) {
+    $iniciativa = one(comunidade_select('iniciativa', 'x') . ' WHERE x.id = ? AND ' . comunidade_sql_visivel('x'), [$x['iniciativa_id']]);
 }
 if ($tipo === 'organizacao') {
     $iniciativas = all(comunidade_select('iniciativa', 'x') . ' WHERE x.organizacao_id = ? AND ' . comunidade_sql_visivel('x') . ' ORDER BY x.nome LIMIT 50', [$x['id']]);
+}
+if ($tipo !== 'evento') {
+    // Próximos eventos ligados a esta organização ou iniciativa
+    $eventos = all(comunidade_select('evento', 'x') . ' WHERE x.' . comunidade_tipo($tipo)['coluna'] . ' = ? AND ' . comunidade_sql_visivel('x')
+        . ' AND NOT ' . evento_sql_encerrado('x') . ' ORDER BY x.inicio_em LIMIT 20', [$x['id']]);
 }
 
 render('comunidade/item', [
@@ -42,5 +52,7 @@ render('comunidade/item', [
     'moderacao' => pode_moderar($u),
     'ultima' => $ultima,
     'organizacao' => $organizacao,
+    'iniciativa' => $iniciativa,
     'iniciativas' => $iniciativas,
+    'eventos' => $eventos,
 ]);

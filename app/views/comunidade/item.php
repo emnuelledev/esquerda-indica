@@ -1,12 +1,15 @@
 <?php
 /**
  * @var string $tipo @var array $x @var string $status @var ?string $arquivadoMotivo @var bool $podeEditar
- * @var bool $moderacao @var ?array $ultima @var ?array $organizacao @var array $iniciativas
+ * @var bool $moderacao @var ?array $ultima @var ?array $organizacao @var ?array $iniciativa @var array $iniciativas @var array $eventos
  */
 $t = comunidade_tipo($tipo);
 $img = comunidade_imagem_url($x);
 $externo = 'target="_blank" rel="noopener nofollow ugc"';
+$evento = $tipo === 'evento';
+$encerrado = $evento && evento_encerrado($x);
 $contatos = [];
+if (!empty($x['link_inscricao'])) $contatos[] = ['link', $x['modalidade'] === 'presencial' ? 'Inscrição' : 'Inscrição ou participação online', $x['link_inscricao']];
 if (!empty($x['link_participacao'])) $contatos[] = ['link', 'Como participar', $x['link_participacao']];
 if (!empty($x['site'])) $contatos[] = ['globo', 'Site', $x['site']];
 if (!empty($x['link_extra'])) $contatos[] = ['link', 'Mais informações', $x['link_extra']];
@@ -33,6 +36,8 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
 
 <header class="vaga-cabeca">
   <div class="vaga-meta" style="margin:0 0 12px">
+    <?php if ($encerrado): ?><span class="etiqueta etiqueta-preta">Evento encerrado</span><?php endif; ?>
+    <?php if ($evento): ?><span class="etiqueta"><?= e(EVENTO_MODALIDADES[$x['modalidade']] ?? '') ?></span><?php endif; ?>
     <span class="etiqueta etiqueta-vermelha"><?= e($x['categoria_nome']) ?></span>
     <?php if ($tipo === 'organizacao'): ?><span class="etiqueta"><?= e(ORGANIZACAO_NATUREZAS[$x['natureza']] ?? '') ?></span><?php endif; ?>
     <?php if (($x['verificacao'] ?? '') === 'verificada'): ?><span class="etiqueta etiqueta-verde"><?= icon('check') ?> Organização verificada</span><?php endif; ?>
@@ -41,11 +46,23 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
   <?php if (!empty($x['resumo'])): ?><p class="com-resumo"><?= e($x['resumo']) ?></p><?php endif; ?>
 </header>
 
+<?php if ($evento): ?>
+<div class="vaga-fatos">
+  <div class="vaga-fato" style="grid-column:1 / -1"><small>Quando</small><span><?= e(evento_quando($x)) ?></span></div>
+  <div class="vaga-fato"><small>Onde</small><span><?= e(comunidade_local($x)) ?></span></div>
+  <div class="vaga-fato"><small>Área</small><span><?= e($x['categoria_nome']) ?></span></div>
+  <?php if (!empty($x['local_publico'])): ?><div class="vaga-fato" style="grid-column:1 / -1"><small>Local</small><span><?= e($x['local_publico']) ?></span></div><?php endif; ?>
+</div>
+<?php if ($encerrado): ?>
+  <div class="secao" style="padding-top:16px"><div class="aviso"><?= icon('relogio') ?><p>Este evento já aconteceu. A página fica como registro.</p></div></div>
+<?php endif; ?>
+<?php else: ?>
 <div class="vaga-fatos">
   <div class="vaga-fato"><small>Onde atua</small><span><?= e(comunidade_local($x)) ?></span></div>
   <div class="vaga-fato"><small>Área</small><span><?= e($x['categoria_nome']) ?></span></div>
   <?php if ($x['publicado_em']): ?><div class="vaga-fato"><small>Na Comunidade desde</small><span><?= e(data_br($x['publicado_em'])) ?></span></div><?php endif; ?>
 </div>
+<?php endif; ?>
 
 <section class="bloco-info"><h2>Sobre</h2><p><?= e($x['descricao']) ?></p></section>
 
@@ -56,10 +73,24 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
   </section>
 <?php endif; ?>
 
+<?php if (!empty($iniciativa)): ?>
+  <section class="bloco-info">
+    <h2>Iniciativa</h2>
+    <div class="com-lista"><?php partial('comunidade/cartao', ['tipo' => 'iniciativa', 'x' => $iniciativa]); ?></div>
+  </section>
+<?php endif; ?>
+
 <?php if ($iniciativas): ?>
   <section class="bloco-info">
     <h2>Iniciativas</h2>
     <div class="com-lista"><?php foreach ($iniciativas as $i) partial('comunidade/cartao', ['tipo' => 'iniciativa', 'x' => $i]); ?></div>
+  </section>
+<?php endif; ?>
+
+<?php if (!empty($eventos)): ?>
+  <section class="bloco-info">
+    <h2>Próximos eventos</h2>
+    <div class="com-lista"><?php foreach ($eventos as $ev) partial('comunidade/cartao', ['tipo' => 'evento', 'x' => $ev]); ?></div>
   </section>
 <?php endif; ?>
 

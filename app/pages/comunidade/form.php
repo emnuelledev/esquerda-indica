@@ -64,7 +64,7 @@ if (!empty($atual['imagem'])) {
     $imagemPrevia = $item && $atual['imagem'] === $item['imagem'] ? comunidade_imagem_url($item) : ($aberta ? url('comunidade/imagem/' . $aberta['id']) : null);
 }
 
-render('comunidade/form', [
+render($tipo === 'evento' ? 'comunidade/form_evento' : 'comunidade/form', [
     'titulo' => ($nova ? 'Cadastrar ' : 'Editar ') . mb_strtolower($t['rotulo']),
     'voltar' => url('conta/publicacoes', ['ver' => $tipo]),
     'aba' => 'conta',
