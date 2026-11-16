@@ -6,7 +6,7 @@ if (PHP_SAPI === 'cli-server') {
     if ($f !== __DIR__ . '/' && is_file($f)) return false;
 }
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require_once dirname(__DIR__) . '/app/bootstrap.php';
 
 $caminho = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $base = config('base_path') ?: '';
@@ -35,6 +35,18 @@ $rotas = [
     '#^/conta/vagas/(\d+)$#'     => 'conta_vaga_form',
     '/vagas'                     => 'vagas',
     '#^/vagas/(\d+)$#'           => 'vaga',
+    '/comunidade'                         => 'comunidade/inicio',
+    '/comunidade/iniciativas'             => 'comunidade/lista_iniciativas',
+    '#^/comunidade/iniciativas/(\d+)$#'   => 'comunidade/item_iniciativa',
+    '/comunidade/organizacoes'            => 'comunidade/lista_organizacoes',
+    '#^/comunidade/organizacoes/(\d+)$#'  => 'comunidade/item_organizacao',
+    '#^/comunidade/imagem/(\d+)$#'        => 'comunidade/imagem',
+    '/conta/publicacoes'                  => 'comunidade/minhas',
+    '/conta/publicacoes/nova'             => 'comunidade/nova',
+    '/conta/iniciativas/nova'             => 'comunidade/form_iniciativa',
+    '#^/conta/iniciativas/(\d+)$#'        => 'comunidade/form_iniciativa',
+    '/conta/organizacoes/nova'            => 'comunidade/form_organizacao',
+    '#^/conta/organizacoes/(\d+)$#'       => 'comunidade/form_organizacao',
     '/privacidade'               => 'privacidade',
     '/offline'                   => 'offline',
     '/admin'                     => 'admin/painel',
