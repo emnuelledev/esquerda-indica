@@ -153,6 +153,7 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - Indicador e selo na aba Admin com o que espera análise, e grupo Comunidade no histórico de atualizações.
 - Histórico de análises (envios, decisões e motivos) na página da publicação, para quem a mantém.
 - Dados de exemplo da Comunidade em `bin/dados-exemplo.php`, com eventos próximos e um encerrado.
+- Guia do módulo em `docs/comunidade.md`, com o fluxo, as permissões, os cuidados de privacidade e cada critério de aceitação ligado ao teste que o confere.
 - Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, incluindo testes pelo navegador (acesso, CSRF, XSS, envio, filtros e imagens) num servidor embutido. Rodam no GitHub com MySQL 8.0 e MariaDB 10.6.
 
 ### Alterado
@@ -160,5 +161,6 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - `cfg_salvar()` passa a atualizar as configurações já lidas na mesma requisição.
 - O `publicar.sh` preserva as imagens da Comunidade em atualizações.
 - Barra de abas com a nova aba Comunidade. O cache do app instalado passa para `ei-v4`.
+- Etiquetas longas quebram linha nos cartões da Comunidade em telas estreitas.
 - Cartões de pedidos no painel quebram linhas longas em vez de vazar da tela no celular.
 - `processar_foto()` passa a usar as funções comuns `imagem_abrir()` e `imagem_gravar()`, sem mudar o resultado.

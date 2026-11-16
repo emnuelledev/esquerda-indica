@@ -81,6 +81,13 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
   <img src="docs/telas/14-conta-empresa.png" width="230" alt="O que falta para anunciar vagas">
 </p>
 
+**Comunidade**
+- Aba Comunidade com iniciativas, organizações e eventos da rede, busca e filtros por área, região, período e modalidade.
+- Qualquer membro cadastra. Tudo passa pela análise da equipe antes de aparecer, inclusive as alterações em conteúdo que já está no ar.
+- Minhas publicações mostra a situação de cada envio, o motivo quando não é aprovado e permite corrigir e reenviar.
+- Eventos com data, horário e fuso, presenciais, online ou híbridos, com link externo de inscrição. Eventos encerrados ficam como histórico.
+- Quem cadastrou e os representantes de cada organização nunca aparecem em público. Detalhes em [docs/comunidade.md](docs/comunidade.md).
+
 **Tela inicial**
 - Contador de profissionais ativos na rede.
 - Destaque para quem acabou de entrar, vagas abertas, serviços mais presentes na rede e profissionais da sua cidade.
@@ -94,6 +101,7 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
 - Vagas: liberar, bloquear ou mudar o limite de cada empresa, pausar ou remover anúncios com motivo.
 - Planos com preço e limite de vagas, atribuídos manualmente enquanto a cobrança não está ligada.
 - Configurações gerais: regra de edição do perfil, vagas ligadas ou desligadas, limite padrão e validade das vagas.
+- Moderação da Comunidade: fila de análise, antes e depois das alterações, aprovação, rejeição com motivo, representantes de organizações, arquivamento e histórico de decisões.
 
 <p align="center">
   <img src="docs/telas/07-admin-painel.png" width="230" alt="Painel da administração">
@@ -138,6 +146,9 @@ php bin/dados-exemplo.php
 
 # 6. Servidor de desenvolvimento
 php -S localhost:8080 -t public public/index.php
+
+# 7. Testes automatizados (precisa de 'db_teste' no app/config.php, veja o exemplo)
+php bin/testes.php
 ```
 
 Depois é só abrir `http://localhost:8080` e entrar com o e-mail do passo 4.
@@ -213,7 +224,8 @@ storage/              arquivos privados (fotos de contas excluídas)
 - Consultas ao banco sempre com parâmetros (prepared statements).
 - Fotos reprocessadas no servidor (recorte, redimensionamento e conversão para WebP), o que descarta metadados e qualquer conteúdo escondido no arquivo.
 - A pasta de fotos não executa scripts, e só a pasta `public` fica exposta na web.
-- Contatos só aparecem para quem está logado. As páginas não são indexadas por buscadores.
+- Contatos de profissionais só aparecem para quem está logado. As páginas não são indexadas por buscadores.
+- Na Comunidade, conteúdo não aprovado responde como página inexistente para quem não edita nem modera, e as imagens em análise ficam fora da pasta pública.
 
 Encontrou uma falha? Veja como avisar com segurança em [SECURITY.md](SECURITY.md).
 
@@ -223,6 +235,7 @@ Encontrou uma falha? Veja como avisar com segurança em [SECURITY.md](SECURITY.m
 |---|---|
 | [docs/instalacao.md](docs/instalacao.md) | Publicar num servidor, com o script ou passo a passo |
 | [docs/arquitetura.md](docs/arquitetura.md) | Entender o código e fazer mudanças com segurança |
+| [docs/comunidade.md](docs/comunidade.md) | Módulo Comunidade: fluxo de publicação, permissões, privacidade e critérios de aceitação |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Convenções do projeto e como propor mudanças |
 | [CHANGELOG.md](CHANGELOG.md) | Tudo o que mudou, versão a versão |
 | [ROADMAP.md](ROADMAP.md) | O que está planejado para as próximas versões |

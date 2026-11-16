@@ -19,7 +19,15 @@ Itens marcados já estão prontos e aparecem no [CHANGELOG.md](CHANGELOG.md).
 - [x] Migrações de banco versionadas (0.4.0)
 - [x] Repositório público com guia de arquitetura, contribuição e verificação automática (0.4.2)
 
-## 0.5: deixar a operação segura
+## 0.5: Comunidade (em desenvolvimento)
+
+- [x] Iniciativas, organizações e eventos com aprovação da equipe antes de publicar.
+- [x] Painel de moderação com histórico de decisões e representantes de organizações.
+- [ ] Revisão jurídica do tratamento de dados da Comunidade e atualização da política de privacidade.
+- [ ] Aviso por e-mail para quem publicou quando a análise terminar.
+- [ ] Configurações da Comunidade e categorias editáveis pelo painel.
+
+## Deixar a operação segura
 
 Antes de abrir para o grupo inteiro.
 
