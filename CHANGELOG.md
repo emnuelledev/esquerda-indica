@@ -139,9 +139,18 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - Camada única de regras da Comunidade (`app/lib/comunidade.php`): permissões por papel e por responsável, política de publicação configurável por tipo (aprovação prévia como padrão), transições de status, aprovação, rejeição com justificativa, arquivamento e restauração.
 - Conteúdo já publicado só muda depois de a nova versão ser aprovada. A versão anterior continua no ar enquanto a edição está em análise.
 - Cadastrar uma organização não comprova representação: o vínculo fica pendente até a moderação confirmar.
-- Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, e execução no GitHub com MySQL 8.0 e MariaDB 10.6.
+- Aba **Comunidade** com apresentação, busca em iniciativas e organizações, e listas com filtros por área, estado e cidade (quem atua em todo o Brasil aparece em qualquer região).
+- Páginas de iniciativa e de organização, com contatos públicos, organização responsável e iniciativas ligadas. O nome de quem cadastrou nunca aparece.
+- Cadastro e edição de iniciativas e organizações, com rascunho, envio para análise e a mensagem de confirmação. Edição de conteúdo publicado vai para nova análise.
+- **Minhas publicações** (em Minha conta): situação de cada publicação, motivo de rejeição, reenvio de rascunhos e arquivamento.
+- Imagem de divulgação em 16:9, reprocessada no servidor. Até a aprovação ela fica fora da pasta pública e só quem edita ou modera vê a prévia.
+- Com a Comunidade configurada como pública, visitantes sem conta veem o que já foi aprovado. A tela de apresentação ganhou um link para ela.
+- Dados de exemplo da Comunidade em `bin/dados-exemplo.php`.
+- Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, incluindo testes pelo navegador (acesso, CSRF, XSS, envio, filtros e imagens) num servidor embutido. Rodam no GitHub com MySQL 8.0 e MariaDB 10.6.
 
 ### Alterado
 - Ao excluir uma conta, o conteúdo da Comunidade que só aquela pessoa mantinha é arquivado.
 - `cfg_salvar()` passa a atualizar as configurações já lidas na mesma requisição.
 - O `publicar.sh` preserva as imagens da Comunidade em atualizações.
+- Barra de abas com a nova aba Comunidade. O cache do app instalado passa para `ei-v4`.
+- `processar_foto()` passa a usar as funções comuns `imagem_abrir()` e `imagem_gravar()`, sem mudar o resultado.

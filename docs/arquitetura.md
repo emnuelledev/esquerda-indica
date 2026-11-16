@@ -262,11 +262,13 @@ As regras da Comunidade (iniciativas, organizações e eventos) ficam num arquiv
 | `comunidade_aprovar / rejeitar / arquivar / restaurar` | Ações de moderação, sempre com `historico()` |
 | `comunidade_sql_visivel($alias)` | Condição SQL de conteúdo visível ao público |
 
+As páginas ficam em `app/pages/comunidade/` e as telas em `app/views/comunidade/`. Como o roteador só entrega um número na URL, cada tipo tem uma página de entrada de duas linhas (por exemplo `item_iniciativa.php`) que define `$tipo` e inclui a página comum (`item.php`, `lista.php`, `form.php`). Toda página pública começa com `comunidade_acesso()`, que respeita as configurações `comunidade_ativa` e `comunidade_publica`.
+
 A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a versão que o público vê, e só muda na aprovação. Cada envio vira uma linha em `comunidade_revisoes`, que guarda também a decisão e a justificativa. Quem cadastrou (`cadastrado_por`) e os representantes (`organizacao_membros`) nunca aparecem em telas públicas.
 
 ### Testes
 
-`php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`.
+`php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`. Para testar pelo navegador, `http()`, `logar()` e `csrf()` sobem o app num servidor embutido do PHP (`tests/servidor.php`) ligado ao mesmo banco de teste.
 
 ## 8. Histórico e auditoria
 
