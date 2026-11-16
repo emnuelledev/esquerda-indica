@@ -74,6 +74,7 @@
     <a class="menu-item" href="<?= e(url('conta/empresa')) ?>"><?= icon('predio') ?><span>Dados da empresa (CNPJ)</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('conta/senha')) ?>"><?= icon('chave') ?><span>Alterar senha</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('conta/solicitar')) ?>"><?= icon('caixa') ?><span>Meus pedidos de alteração</span><?= icon('seta') ?></a>
+    <?php if (comunidade_ativa()): ?><a class="menu-item" href="<?= e(url('conta/publicacoes')) ?>"><?= icon('comunidade') ?><span>Minhas publicações na Comunidade</span><?= icon('seta') ?></a><?php endif; ?>
     <a class="menu-item" href="<?= e(url('privacidade')) ?>"><?= icon('cadeado') ?><span>Privacidade e dados</span><?= icon('seta') ?></a>
   </nav>
 </section>

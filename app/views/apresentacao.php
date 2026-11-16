@@ -27,5 +27,8 @@
 
 <section class="secao">
   <div class="aviso"><?= icon('cadeado') ?><p>Os contatos só aparecem para quem tem cadastro. Seus dados não ficam abertos na internet.</p></div>
+  <?php if (comunidade_ativa() && comunidade_publica()): ?>
+    <a class="botao botao-secundario botao-bloco" href="<?= e(url('comunidade')) ?>" style="margin-top:18px"><?= icon('comunidade') ?> Conheça iniciativas e organizações da Comunidade</a>
+  <?php endif; ?>
   <p class="centro texto-pequeno texto-fraco" style="margin-top:18px"><a class="link" href="<?= e(url('privacidade')) ?>">Política de privacidade</a></p>
 </section>

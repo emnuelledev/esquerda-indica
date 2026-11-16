@@ -50,5 +50,6 @@
     <symbol id="i-plano" viewBox="0 0 24 24"><path d="M12 3.5 20 8l-8 4.5L4 8z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16 8 4.5 8-4.5"/></symbol>
     <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
     <symbol id="i-ferramenta" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1 5 5l-2 .5-7.9 7.9a2.1 2.1 0 0 1-3-3l7.9-7.9z"/><path d="M14.5 4a4.5 4.5 0 0 0 5.5 5.5"/></symbol>
+    <symbol id="i-comunidade" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2.6"/><circle cx="5.5" cy="10" r="2.1"/><circle cx="18.5" cy="10" r="2.1"/><path d="M7.6 19.5c.4-3.2 2.1-5.1 4.4-5.1s4 1.9 4.4 5.1"/><path d="M2.5 18.5c.3-2 1.3-3.3 2.9-3.6"/><path d="M21.5 18.5c-.3-2-1.3-3.3-2.9-3.6"/></symbol>
   </defs>
 </svg>
