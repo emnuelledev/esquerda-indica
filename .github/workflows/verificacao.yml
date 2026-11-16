@@ -24,6 +24,42 @@ jobs:
       - name: php -l em todos os arquivos
         run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 -P4 php -l
 
+  testes:
+    name: Testes automatizados (${{ matrix.banco }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        banco: ['mysql:8.0', 'mariadb:10.6']
+    services:
+      banco:
+        image: ${{ matrix.banco }}
+        env:
+          MYSQL_ROOT_PASSWORD: raiz
+          MYSQL_DATABASE: esquerda_indica_teste
+          MYSQL_USER: ei
+          MYSQL_PASSWORD: ei
+          MARIADB_ROOT_PASSWORD: raiz
+          MARIADB_DATABASE: esquerda_indica_teste
+          MARIADB_USER: ei
+          MARIADB_PASSWORD: ei
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 || mariadb-admin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, gd, mbstring
+          coverage: none
+      - name: Configuração de teste
+        run: |
+          cp app/config.example.php app/config.php
+          sed -i "s#^];#    'db_teste' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => 'esquerda_indica_teste', 'user' => 'ei', 'pass' => 'ei'],\n];#" app/config.php
+      - name: php bin/testes.php
+        run: php bin/testes.php
+
   script:
     name: Script de publicação
     runs-on: ubuntu-latest
