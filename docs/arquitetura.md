@@ -260,6 +260,8 @@ As regras da Comunidade (iniciativas, organizações e eventos) ficam num arquiv
 | `comunidade_politica($tipo, $u)` | Aprovação prévia ou publicação automática (configurável por tipo) |
 | `comunidade_salvar($u, $tipo, $id, $dados, $enviar)` | Cria ou altera, como rascunho ou enviado para análise |
 | `comunidade_aprovar / rejeitar / arquivar / restaurar` | Ações de moderação, sempre com `historico()` |
+| `comunidade_decidir_representacao($mod, $org, $uid, $decisao)` | Confirma, recusa ou revoga um representante |
+| `comunidade_revisoes_moderacao()` e `comunidade_pendencias()` | Fila, decisões e contagem para o painel (com os dados de quem enviou, só para a moderação) |
 | `comunidade_sql_visivel($alias)` | Condição SQL de conteúdo visível ao público |
 
 Eventos guardam `inicio_em` e `fim_em` no fuso da plataforma, para comparar com `NOW()`, e o fuso do local em `fuso`. `evento_para_plataforma()` converte o que a pessoa digitou e `evento_no_fuso()` faz o caminho inverso para exibir. Evento encerrado não é um status: é calculado por `evento_encerrado()` e `evento_sql_encerrado()` (sem término, vale até o fim do dia de início).

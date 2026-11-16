@@ -148,6 +148,10 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - **Eventos**: cadastro com data, horário e fuso (horário de Brasília, Amazonas, Acre e Noronha), modalidade presencial, online ou híbrida, local público e link externo de inscrição. Sem venda de ingressos nem inscrição interna.
 - Lista de eventos com abas Próximos e Encerrados e filtros por período, modalidade, área e região (eventos online aparecem em qualquer região). Evento encerrado continua consultável como histórico, sem arquivamento automático.
 - Eventos ligados a organizações e iniciativas, com os próximos eventos nas páginas delas.
+- **Moderação da Comunidade** no painel (Admin > Moderação da Comunidade): fila de envios em análise com filtro por tipo, análise de cada envio com quem enviou e quando, antes e depois para alterações de conteúdo no ar, aprovação, rejeição com motivo obrigatório, histórico de decisões, conteúdos por situação com arquivamento (motivo obrigatório) e restauração.
+- Pedidos de representação de organizações: confirmar, recusar ou revogar, com registro no histórico. Na aprovação, a moderação confirma ou retira o vínculo de quem indicou uma organização que ainda não representa.
+- Indicador e selo na aba Admin com o que espera análise, e grupo Comunidade no histórico de atualizações.
+- Histórico de análises (envios, decisões e motivos) na página da publicação, para quem a mantém.
 - Dados de exemplo da Comunidade em `bin/dados-exemplo.php`, com eventos próximos e um encerrado.
 - Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, incluindo testes pelo navegador (acesso, CSRF, XSS, envio, filtros e imagens) num servidor embutido. Rodam no GitHub com MySQL 8.0 e MariaDB 10.6.
 
@@ -156,4 +160,5 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - `cfg_salvar()` passa a atualizar as configurações já lidas na mesma requisição.
 - O `publicar.sh` preserva as imagens da Comunidade em atualizações.
 - Barra de abas com a nova aba Comunidade. O cache do app instalado passa para `ei-v4`.
+- Cartões de pedidos no painel quebram linhas longas em vez de vazar da tela no celular.
 - `processar_foto()` passa a usar as funções comuns `imagem_abrir()` e `imagem_gravar()`, sem mudar o resultado.
