@@ -710,7 +710,26 @@ function validar_comunidade(string $tipo, array $in, array $u, ?array $item = nu
 
     $d['imagem'] = isset($in['imagem']) && preg_match('/^[a-f0-9]{24}\.(webp|jpg)$/', (string)$in['imagem']) ? $in['imagem'] : null;
 
-    // Contatos públicos: institucionais, nunca dados pessoais
+    if ($tipo === 'evento') {
+        [$d, $e] = validar_evento($in, $u, $item, $d, $e);
+    } else {
+        [$d, $e] = validar_contatos($tipo, $in, $d, $e);
+    }
+
+    if ($tipo === 'iniciativa' || $tipo === 'evento') {
+        $org = (int)($in['organizacao_id'] ?? 0);
+        $d['organizacao_id'] = $org ?: null;
+        if ($org && $org !== (int)($item['organizacao_id'] ?? 0) && comunidade_vinculo_organizacao($u, $org) === 'nao') {
+            $e['organizacao_id'] = 'Você só pode indicar uma organização que você representa.';
+        }
+    }
+
+    return [$d, $e];
+}
+
+/** Contatos públicos de iniciativa e organização: institucionais, nunca dados pessoais. */
+function validar_contatos(string $tipo, array $in, array $d, array $e): array
+{
     $links = $tipo === 'organizacao' ? ['site', 'link_extra'] : ['site', 'link_participacao'];
     $camposContato = array_merge($links, ['instagram', 'email_publico'], $tipo === 'organizacao' ? ['telefone_publico'] : []);
     foreach ($links as $k) {
@@ -735,16 +754,138 @@ function validar_comunidade(string $tipo, array $in, array $u, ?array $item = nu
     if (!$temContato && !array_intersect_key($e, array_flip($camposContato))) {
         $e['contatos'] = 'Informe pelo menos um contato público ou link de participação.';
     }
+    return [$d, $e];
+}
 
-    if ($tipo === 'iniciativa') {
-        $org = (int)($in['organizacao_id'] ?? 0);
-        $d['organizacao_id'] = $org ?: null;
-        if ($org && $org !== (int)($item['organizacao_id'] ?? 0) && comunidade_vinculo_organizacao($u, $org) === 'nao') {
-            $e['organizacao_id'] = 'Você só pode indicar uma organização que você representa.';
-        }
+/* ========== Eventos: datas, fusos e local ========== */
+
+/** Fusos do Brasil oferecidos no formulário. A diferença é em relação ao horário de Brasília. */
+const EVENTO_FUSOS = [
+    'America/Sao_Paulo'  => 'Horário de Brasília',
+    'America/Manaus'     => 'AM, MT, MS, RO e RR (1h a menos)',
+    'America/Rio_Branco' => 'Acre (2h a menos)',
+    'America/Noronha'    => 'Fernando de Noronha (1h a mais)',
+];
+
+const DIAS_SEMANA = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'];
+
+/**
+ * Converte data e hora informadas no fuso do evento para o fuso da plataforma (como fica no banco).
+ * Retorna 'Y-m-d H:i:s' ou null se a data ou a hora forem inválidas.
+ */
+function evento_para_plataforma(string $data, string $hora, string $fuso): ?string
+{
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data) || !preg_match('/^\d{2}:\d{2}$/', $hora) || !isset(EVENTO_FUSOS[$fuso])) return null;
+    $dt = DateTime::createFromFormat('!Y-m-d H:i', "$data $hora", new DateTimeZone($fuso));
+    $avisos = DateTime::getLastErrors();
+    if (!$dt || ($avisos && ($avisos['warning_count'] || $avisos['error_count'])) || $dt->format('Y-m-d H:i') !== "$data $hora") return null;
+    return $dt->setTimezone(new DateTimeZone(date_default_timezone_get()))->format('Y-m-d H:i:s');
+}
+
+/** Data e hora guardadas no banco, mostradas no fuso do evento: ['Y-m-d', 'H:i']. */
+function evento_no_fuso(?string $dt, string $fuso): array
+{
+    if (!$dt) return ['', ''];
+    $d = new DateTime($dt, new DateTimeZone(date_default_timezone_get()));
+    $d->setTimezone(new DateTimeZone(isset(EVENTO_FUSOS[$fuso]) ? $fuso : 'America/Sao_Paulo'));
+    return [$d->format('Y-m-d'), $d->format('H:i')];
+}
+
+/** Quando acontece, por extenso curto: "sáb., 22/11/2026, 19:00 às 22:00 (horário de Brasília)". */
+function evento_quando(array $e): string
+{
+    $fuso = isset(EVENTO_FUSOS[$e['fuso'] ?? '']) ? $e['fuso'] : 'America/Sao_Paulo';
+    [$di, $hi] = evento_no_fuso($e['inicio_em'], $fuso);
+    $fmt = fn(string $d) => DIAS_SEMANA[(int)date('w', strtotime($d))] . ', ' . date('d/m/Y', strtotime($d));
+    $txt = $fmt($di) . ', ' . $hi;
+    if (!empty($e['fim_em'])) {
+        [$df, $hf] = evento_no_fuso($e['fim_em'], $fuso);
+        $txt .= $df === $di ? " às $hf" : " até " . $fmt($df) . ", $hf";
+    }
+    $rotulo = $fuso === 'America/Sao_Paulo' ? 'horário de Brasília' : EVENTO_FUSOS[$fuso];
+    return $txt . " ($rotulo)";
+}
+
+/** Horário curto para os cartões, que já mostram o dia: "19:00 às 21:30" ou "19:00, até 30/11". */
+function evento_horario_curto(array $e): string
+{
+    $fuso = isset(EVENTO_FUSOS[$e['fuso'] ?? '']) ? $e['fuso'] : 'America/Sao_Paulo';
+    [$di, $hi] = evento_no_fuso($e['inicio_em'], $fuso);
+    $txt = $hi;
+    if (!empty($e['fim_em'])) {
+        [$df, $hf] = evento_no_fuso($e['fim_em'], $fuso);
+        $txt .= $df === $di ? " às $hf" : ', até ' . date('d/m', strtotime($df));
+    }
+    return $fuso === 'America/Sao_Paulo' ? $txt : $txt . ' (' . EVENTO_FUSOS[$fuso] . ')';
+}
+
+/** Valida os campos próprios de evento. Chamada por validar_comunidade(). */
+function validar_evento(array $in, array $u, ?array $item, array $d, array $e): array
+{
+    $linha = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', (string)($in[$k] ?? ''))), 0, $max);
+
+    $d['modalidade'] = array_key_exists($in['modalidade'] ?? '', EVENTO_MODALIDADES) ? $in['modalidade'] : '';
+    if ($d['modalidade'] === '') $e['modalidade'] = 'Escolha se o evento é presencial, online ou híbrido.';
+    $d['fuso'] = isset(EVENTO_FUSOS[$in['fuso'] ?? '']) ? $in['fuso'] : 'America/Sao_Paulo';
+
+    $iniData = trim((string)($in['inicio_data'] ?? ''));
+    $ini = evento_para_plataforma($iniData, trim((string)($in['inicio_hora'] ?? '')), $d['fuso']);
+    if (!$ini) {
+        $e['inicio_data'] = 'Informe a data e o horário de início.';
+    } elseif (!$item || $ini !== $item['inicio_em']) {
+        // Data nova ou alterada: não pode estar no passado nem longe demais
+        if (strtotime($ini) < strtotime('today')) $e['inicio_data'] = 'A data de início já passou.';
+        elseif (strtotime($ini) > strtotime('+2 years')) $e['inicio_data'] = 'Informe uma data nos próximos dois anos.';
     }
 
+    $fimData = trim((string)($in['fim_data'] ?? ''));
+    $fimHora = trim((string)($in['fim_hora'] ?? ''));
+    $fim = null;
+    if ($fimData !== '' || $fimHora !== '') {
+        $fim = evento_para_plataforma($fimData !== '' ? $fimData : $iniData, $fimHora !== '' ? $fimHora : '23:59', $d['fuso']);
+        if (!$fim) $e['fim_data'] = 'Data ou horário de término inválido.';
+        elseif ($ini && strtotime($fim) <= strtotime($ini)) $e['fim_data'] = 'O término precisa ser depois do início.';
+        elseif ($ini && strtotime($fim) - strtotime($ini) > 60 * 86400) $e['fim_data'] = 'Um evento pode durar até 60 dias. Para atividades contínuas, cadastre uma iniciativa.';
+    }
+    $d['inicio_em'] = $ini;
+    $d['fim_em'] = $fim;
+
+    // Local: só para presencial e híbrido. Nunca endereço residencial.
+    $presencial = in_array($d['modalidade'], ['presencial', 'hibrido'], true);
+    $d['estado_id'] = $presencial ? ((int)($in['estado_id'] ?? 0) ?: null) : null;
+    $d['cidade_id'] = $presencial ? ((int)($in['cidade_id'] ?? 0) ?: null) : null;
+    $d['local_publico'] = $presencial ? ($linha('local_publico', 200) ?: null) : null;
+    if ($presencial) {
+        if (!$d['estado_id'] || !val('SELECT id FROM estados WHERE id = ?', [$d['estado_id']])) {
+            $e['estado_id'] = 'Escolha o estado.';
+        } elseif (!$d['cidade_id'] || !val('SELECT id FROM cidades WHERE id = ? AND estado_id = ?', [$d['cidade_id'], $d['estado_id']])) {
+            $e['cidade_id'] = 'Escolha a cidade.';
+        }
+        if (!$d['local_publico'] || mb_strlen($d['local_publico']) < 3) $e['local_publico'] = 'Informe o local: nome do espaço ou endereço público do evento.';
+    }
+
+    [$d['link_inscricao'], $erro] = comunidade_link((string)($in['link_inscricao'] ?? ''));
+    if ($erro) $e['link_inscricao'] = $erro;
+    elseif (!$d['link_inscricao'] && $d['modalidade'] !== '' && $d['modalidade'] !== 'presencial') {
+        $e['link_inscricao'] = 'Para eventos online ou híbridos, informe o link de participação ou de inscrição.';
+    }
+
+    $iniId = (int)($in['iniciativa_id'] ?? 0);
+    $d['iniciativa_id'] = $iniId ?: null;
+    if ($iniId && $iniId !== (int)($item['iniciativa_id'] ?? 0) && !comunidade_pode_vincular_iniciativa($u, $iniId)) {
+        $e['iniciativa_id'] = 'Você só pode ligar o evento a uma iniciativa que você administra.';
+    }
     return [$d, $e];
+}
+
+/** Iniciativas a que a pessoa pode ligar um evento (seletor do formulário). */
+function comunidade_iniciativas_da_pessoa(array $u): array
+{
+    $reps = "(SELECT organizacao_id FROM organizacao_membros WHERE usuario_id = ? AND status = 'ativo')";
+    $lista = pode_moderar($u)
+        ? all("SELECT id, nome FROM iniciativas WHERE status IN ('publicado','pendente') ORDER BY nome LIMIT 500")
+        : all("SELECT id, nome FROM iniciativas WHERE status NOT IN ('rejeitado','arquivado') AND (cadastrado_por = ? OR organizacao_id IN $reps) ORDER BY nome", [$u['id'], $u['id']]);
+    return array_map(fn($r) => ['v' => (string)$r['id'], 't' => $r['nome']], $lista);
 }
 
 /* ========== Consultas das listagens públicas ========== */
@@ -771,7 +912,26 @@ function comunidade_where(string $tipo, array $f, string $alias = 'x'): array
         $w[] = "$alias.categoria_id = ?";
         $p[] = (int)$f['categoria'];
     }
-    if ($tipo !== 'evento') {
+    if ($tipo === 'evento') {
+        // Próximos (inclui os que estão acontecendo) ou encerrados, que continuam consultáveis como histórico
+        $w[] = (($f['ver'] ?? '') === 'encerrados' ? '' : 'NOT ') . evento_sql_encerrado($alias);
+        if (!empty($f['modalidade']) && isset(EVENTO_MODALIDADES[$f['modalidade']])) {
+            $w[] = "$alias.modalidade = ?";
+            $p[] = $f['modalidade'];
+        }
+        $dias = ['hoje' => 0, 'semana' => 7, 'mes' => 30][$f['periodo'] ?? ''] ?? null;
+        if ($dias !== null && ($f['ver'] ?? '') !== 'encerrados') {
+            $w[] = "$alias.inicio_em <= TIMESTAMP(DATE(NOW() + INTERVAL $dias DAY), '23:59:59')";
+        }
+        // Região: eventos online valem para qualquer lugar
+        if (!empty($f['cidade'])) {
+            $w[] = "($alias.modalidade = 'online' OR $alias.cidade_id = ?)";
+            $p[] = (int)$f['cidade'];
+        } elseif (!empty($f['estado'])) {
+            $w[] = "($alias.modalidade = 'online' OR $alias.estado_id = ?)";
+            $p[] = (int)$f['estado'];
+        }
+    } else {
         if (!empty($f['cidade'])) {
             $w[] = "($alias.abrangencia = 'nacional' OR ($alias.abrangencia = 'estadual' AND $alias.estado_id = (SELECT estado_id FROM cidades WHERE id = ?)) OR $alias.cidade_id = ?)";
             array_push($p, (int)$f['cidade'], (int)$f['cidade']);
@@ -799,7 +959,7 @@ function comunidade_local(array $x): string
 {
     if (($x['modalidade'] ?? '') === 'online') return 'Online';
     if (($x['abrangencia'] ?? '') === 'nacional') return 'Todo o Brasil';
-    if (!empty($x['cidade_nome'])) return $x['cidade_nome'] . ', ' . ($x['uf'] ?? '');
+    if (!empty($x['cidade_nome'])) return $x['cidade_nome'] . ', ' . ($x['uf'] ?? '') . (($x['modalidade'] ?? '') === 'hibrido' ? ' e online' : '');
     return (string)($x['estado_nome'] ?? '');
 }
 
