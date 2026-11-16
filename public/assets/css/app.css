@@ -933,3 +933,4 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .com-cartao-resumo .ic { width: 15px; height: 15px; vertical-align: -2px; }
 .solicitacao > * { min-width: 0; }
 .solicitacao .item-linha, .solicitacao .item-nome, .registro-titulo { overflow-wrap: anywhere; white-space: normal; text-overflow: clip; overflow: visible; }
+.com-cartao .etiqueta { white-space: normal; }
