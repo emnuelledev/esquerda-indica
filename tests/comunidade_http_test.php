@@ -169,6 +169,19 @@ teste('http: ninguém liga iniciativa a organização que não representa', func
     igual(0, (int)val('SELECT COUNT(*) FROM iniciativas'), 'nada gravado');
 });
 
+teste('http: formulário não revela o nome de organização ou iniciativa de outra pessoa', function () {
+    // Revisão de segurança: um id enviado no formulário não pode servir para descobrir nomes não publicados
+    $dono = criar_usuario();
+    $org = comunidade_salvar($dono, 'organizacao', null, dados_organizacao(['nome' => 'Organizacao Secreta Em Analise']), true);
+    $ini = comunidade_salvar($dono, 'iniciativa', null, dados_iniciativa(['nome' => 'Iniciativa Secreta Em Analise']), true);
+    $nav = logar(criar_usuario());
+    http($nav, 'POST', '/conta/iniciativas/nova', form_iniciativa(['organizacao_id' => $org['id']]) + ['_csrf' => csrf($nav), 'acao' => 'enviar']);
+    confere(!str_contains(http($nav, 'GET', '/conta/iniciativas/nova')['corpo'], 'Organizacao Secreta'), 'nome da organização no formulário de iniciativa');
+    http($nav, 'POST', '/conta/eventos/nova', form_evento(['organizacao_id' => $org['id'], 'iniciativa_id' => $ini['id']]) + ['_csrf' => csrf($nav), 'acao' => 'enviar']);
+    $c = http($nav, 'GET', '/conta/eventos/nova')['corpo'];
+    confere(!str_contains($c, 'Organizacao Secreta') && !str_contains($c, 'Iniciativa Secreta'), 'nomes no formulário de evento');
+});
+
 /* ========== Entradas inválidas e XSS ========== */
 
 teste('http: entradas inválidas são recusadas no servidor', function () {

@@ -20,7 +20,10 @@ $organizacoes = $org ? [] : comunidade_organizacoes_da_pessoa($eu);
 $orgId = (string)$val('organizacao_id');
 $orgRotulo = '';
 foreach ($organizacoes as $o) if ($o['v'] === $orgId) $orgRotulo = $o['t'];
-if ($orgId !== '' && $orgRotulo === '') $orgRotulo = (string)val('SELECT nome FROM organizacoes WHERE id = ?', [(int)$orgId]);
+// Nome fora da lista da pessoa: só o da ligação já salva no próprio item (nunca um id vindo do formulário)
+if ($orgId !== '' && $orgRotulo === '' && $orgId === (string)($atual['organizacao_id'] ?? '')) {
+    $orgRotulo = (string)val('SELECT nome FROM organizacoes WHERE id = ?', [(int)$orgId]);
+}
 
 echo dados_js([
     'estados' => dados_estados_js(),
@@ -124,7 +127,7 @@ echo dados_js([
       </div>
       <p class="campo-ajuda">Só aparecem organizações que você representa. Se a sua representação ainda está em análise, a equipe confirma junto com esta publicação.</p>
     <?php else: ?>
-      <?php if ($orgId !== ''): ?><input type="hidden" name="organizacao_id" value="<?= e($orgId) ?>"><p class="texto-fraco">Ligada a: <strong><?= e($orgRotulo) ?></strong></p><?php endif; ?>
+      <?php if ($orgId !== '' && $orgRotulo !== ''): ?><input type="hidden" name="organizacao_id" value="<?= e($orgId) ?>"><p class="texto-fraco">Ligada a: <strong><?= e($orgRotulo) ?></strong></p><?php endif; ?>
       <p class="campo-ajuda">Para ligar esta iniciativa a uma organização, você precisa representá-la. <a class="link" href="<?= e(comunidade_url_edicao('organizacao')) ?>">Cadastre a organização</a> e aguarde a confirmação da equipe.</p>
       <?= erro('organizacao_id') ?>
     <?php endif; ?>

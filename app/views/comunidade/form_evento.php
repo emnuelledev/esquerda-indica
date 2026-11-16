@@ -20,12 +20,17 @@ $organizacoes = comunidade_organizacoes_da_pessoa($eu);
 $orgId = (string)$val('organizacao_id');
 $orgRotulo = '';
 foreach ($organizacoes as $o) if ($o['v'] === $orgId) $orgRotulo = $o['t'];
-if ($orgId !== '' && $orgRotulo === '') $orgRotulo = (string)val('SELECT nome FROM organizacoes WHERE id = ?', [(int)$orgId]);
+// Nomes fora da lista da pessoa: só os das ligações já salvas no próprio item (nunca um id vindo do formulário)
+if ($orgId !== '' && $orgRotulo === '' && $orgId === (string)($atual['organizacao_id'] ?? '')) {
+    $orgRotulo = (string)val('SELECT nome FROM organizacoes WHERE id = ?', [(int)$orgId]);
+}
 $iniciativas = comunidade_iniciativas_da_pessoa($eu);
 $iniId = (string)$val('iniciativa_id');
 $iniRotulo = '';
 foreach ($iniciativas as $i) if ($i['v'] === $iniId) $iniRotulo = $i['t'];
-if ($iniId !== '' && $iniRotulo === '') $iniRotulo = (string)val('SELECT nome FROM iniciativas WHERE id = ?', [(int)$iniId]);
+if ($iniId !== '' && $iniRotulo === '' && $iniId === (string)($atual['iniciativa_id'] ?? '')) {
+    $iniRotulo = (string)val('SELECT nome FROM iniciativas WHERE id = ?', [(int)$iniId]);
+}
 
 echo dados_js([
     'estados' => dados_estados_js(),
@@ -159,7 +164,7 @@ echo dados_js([
         <?= seletor('organizacao_id', ['titulo' => 'Organização', 'vazio' => 'Nenhuma', 'fonte' => 'organizacoes', 'limpar' => 'Nenhuma', 'valor' => $orgId, 'rotulo' => $orgRotulo, 'icone' => 'predio']) ?>
         <?= erro('organizacao_id') ?>
       </div>
-    <?php elseif ($orgId !== ''): ?>
+    <?php elseif ($orgId !== '' && $orgRotulo !== ''): ?>
       <input type="hidden" name="organizacao_id" value="<?= e($orgId) ?>"><p class="texto-fraco">Organização: <strong><?= e($orgRotulo) ?></strong></p>
     <?php endif; ?>
     <?php if ($iniciativas): ?>
@@ -168,7 +173,7 @@ echo dados_js([
         <?= seletor('iniciativa_id', ['titulo' => 'Iniciativa', 'vazio' => 'Nenhuma', 'fonte' => 'iniciativas', 'limpar' => 'Nenhuma', 'valor' => $iniId, 'rotulo' => $iniRotulo, 'icone' => 'comunidade']) ?>
         <?= erro('iniciativa_id') ?>
       </div>
-    <?php elseif ($iniId !== ''): ?>
+    <?php elseif ($iniId !== '' && $iniRotulo !== ''): ?>
       <input type="hidden" name="iniciativa_id" value="<?= e($iniId) ?>"><p class="texto-fraco">Iniciativa: <strong><?= e($iniRotulo) ?></strong></p>
     <?php endif; ?>
     <p class="campo-ajuda">Só aparecem organizações que você representa e iniciativas que você mantém.</p>
