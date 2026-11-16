@@ -249,6 +249,25 @@ Tudo o que decide "pode ou não pode" mora em `app/lib/regras.php`. Assim, a tel
 
 As configurações têm um valor padrão em `CONFIG_PADRAO` e podem ser trocadas pela administração, que grava na tabela `configuracoes`. Se a tabela ainda não existe (antes da migração), o app usa os padrões e continua funcionando.
 
+### Comunidade
+
+As regras da Comunidade (iniciativas, organizações e eventos) ficam num arquivo próprio, `app/lib/comunidade.php`, pelo tamanho. Páginas e telas nunca decidem sozinhas se algo pode ser publicado: elas chamam estas funções.
+
+| Função | Responde ou faz |
+|---|---|
+| `comunidade_pode_criar/editar/ver($u, ...)` | Quem pode cadastrar, editar e ver cada item |
+| `comunidade_vinculo_organizacao($u, $org)` | A pessoa pode indicar essa organização? (`ok`, `confirmar` ou `nao`) |
+| `comunidade_politica($tipo, $u)` | Aprovação prévia ou publicação automática (configurável por tipo) |
+| `comunidade_salvar($u, $tipo, $id, $dados, $enviar)` | Cria ou altera, como rascunho ou enviado para análise |
+| `comunidade_aprovar / rejeitar / arquivar / restaurar` | Ações de moderação, sempre com `historico()` |
+| `comunidade_sql_visivel($alias)` | Condição SQL de conteúdo visível ao público |
+
+A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a versão que o público vê, e só muda na aprovação. Cada envio vira uma linha em `comunidade_revisoes`, que guarda também a decisão e a justificativa. Quem cadastrou (`cadastrado_por`) e os representantes (`organizacao_membros`) nunca aparecem em telas públicas.
+
+### Testes
+
+`php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`.
+
 ## 8. Histórico e auditoria
 
 Toda ação importante chama `historico()`:
@@ -326,6 +345,7 @@ Com o bloco `mail` preenchido em `app/config.php`, o envio é por SMTP. Sem ele,
 | `lib/auth.php` | `usuario_atual`, `eh_admin`, `exigir_login`, `exigir_admin`, `fazer_login`, `fazer_logout`, limite de tentativas |
 | `lib/perfil.php` | `carregar_perfil`, `validar_perfil`, `salvar_perfil`, `perfil_snapshot`, `diff_snapshot`, `excluir_usuario` |
 | `lib/regras.php` | `cfg`, `situacao_edicao`, `cnpj_valido`, `validar_empresa`, `direito_vagas`, `validar_vaga`, `situacao_vaga` |
+| `lib/comunidade.php` | `comunidade_pode_*`, `comunidade_politica`, `comunidade_salvar`, `comunidade_aprovar`, `comunidade_rejeitar`, `comunidade_arquivar`, `comunidade_restaurar`, `evento_encerrado` |
 | `lib/foto.php` | `processar_foto` (recorta, reduz e converte para WebP), `apagar_foto` |
 | `lib/mail.php` | `enviar_email`, `email_modelo` |
 | `lib/migracoes.php` | `aplicar_migracoes`, `comandos_sql` |

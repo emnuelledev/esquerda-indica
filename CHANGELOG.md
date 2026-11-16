@@ -131,3 +131,17 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 
 ### Corrigido
 - O `publicar.sh` pedia pacotes `php8.3-*`, que não existem no Ubuntu 26.04. Agora usa os pacotes genéricos da distribuição e funciona em qualquer versão a partir da 24.04.
+
+## [Em desenvolvimento] 0.5.0: Comunidade
+
+### Adicionado
+- Estrutura do banco para a Comunidade (`0002_comunidade.sql`): iniciativas, organizações, eventos, categorias compartilhadas, representantes de organizações e revisões com o histórico de decisões. Nenhuma tabela existente foi alterada.
+- Camada única de regras da Comunidade (`app/lib/comunidade.php`): permissões por papel e por responsável, política de publicação configurável por tipo (aprovação prévia como padrão), transições de status, aprovação, rejeição com justificativa, arquivamento e restauração.
+- Conteúdo já publicado só muda depois de a nova versão ser aprovada. A versão anterior continua no ar enquanto a edição está em análise.
+- Cadastrar uma organização não comprova representação: o vínculo fica pendente até a moderação confirmar.
+- Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, e execução no GitHub com MySQL 8.0 e MariaDB 10.6.
+
+### Alterado
+- Ao excluir uma conta, o conteúdo da Comunidade que só aquela pessoa mantinha é arquivado.
+- `cfg_salvar()` passa a atualizar as configurações já lidas na mesma requisição.
+- O `publicar.sh` preserva as imagens da Comunidade em atualizações.
