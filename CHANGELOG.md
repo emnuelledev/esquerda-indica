@@ -145,7 +145,10 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - **Minhas publicações** (em Minha conta): situação de cada publicação, motivo de rejeição, reenvio de rascunhos e arquivamento.
 - Imagem de divulgação em 16:9, reprocessada no servidor. Até a aprovação ela fica fora da pasta pública e só quem edita ou modera vê a prévia.
 - Com a Comunidade configurada como pública, visitantes sem conta veem o que já foi aprovado. A tela de apresentação ganhou um link para ela.
-- Dados de exemplo da Comunidade em `bin/dados-exemplo.php`.
+- **Eventos**: cadastro com data, horário e fuso (horário de Brasília, Amazonas, Acre e Noronha), modalidade presencial, online ou híbrida, local público e link externo de inscrição. Sem venda de ingressos nem inscrição interna.
+- Lista de eventos com abas Próximos e Encerrados e filtros por período, modalidade, área e região (eventos online aparecem em qualquer região). Evento encerrado continua consultável como histórico, sem arquivamento automático.
+- Eventos ligados a organizações e iniciativas, com os próximos eventos nas páginas delas.
+- Dados de exemplo da Comunidade em `bin/dados-exemplo.php`, com eventos próximos e um encerrado.
 - Testes automatizados sem dependências (`php bin/testes.php`), com banco de teste separado, incluindo testes pelo navegador (acesso, CSRF, XSS, envio, filtros e imagens) num servidor embutido. Rodam no GitHub com MySQL 8.0 e MariaDB 10.6.
 
 ### Alterado

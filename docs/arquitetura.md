@@ -262,6 +262,8 @@ As regras da Comunidade (iniciativas, organizações e eventos) ficam num arquiv
 | `comunidade_aprovar / rejeitar / arquivar / restaurar` | Ações de moderação, sempre com `historico()` |
 | `comunidade_sql_visivel($alias)` | Condição SQL de conteúdo visível ao público |
 
+Eventos guardam `inicio_em` e `fim_em` no fuso da plataforma, para comparar com `NOW()`, e o fuso do local em `fuso`. `evento_para_plataforma()` converte o que a pessoa digitou e `evento_no_fuso()` faz o caminho inverso para exibir. Evento encerrado não é um status: é calculado por `evento_encerrado()` e `evento_sql_encerrado()` (sem término, vale até o fim do dia de início).
+
 As páginas ficam em `app/pages/comunidade/` e as telas em `app/views/comunidade/`. Como o roteador só entrega um número na URL, cada tipo tem uma página de entrada de duas linhas (por exemplo `item_iniciativa.php`) que define `$tipo` e inclui a página comum (`item.php`, `lista.php`, `form.php`). Toda página pública começa com `comunidade_acesso()`, que respeita as configurações `comunidade_ativa` e `comunidade_publica`.
 
 A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a versão que o público vê, e só muda na aprovação. Cada envio vira uma linha em `comunidade_revisoes`, que guarda também a decisão e a justificativa. Quem cadastrou (`cadastrado_por`) e os representantes (`organizacao_membros`) nunca aparecem em telas públicas.
