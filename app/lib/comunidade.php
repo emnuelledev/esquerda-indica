@@ -619,3 +619,267 @@ function comunidade_publicar_imagem(string $nome): void
     if (!is_dir(COMUNIDADE_IMG_PUBLICA)) mkdir(COMUNIDADE_IMG_PUBLICA, 0775, true);
     copy($origem, $destino);
 }
+
+/* ========== Formulários: opções e validação ========== */
+
+/** Categorias ativas que valem para o tipo, no formato dos seletores ([v, t]). */
+function comunidade_categorias(string $tipo): array
+{
+    comunidade_tipo($tipo);
+    return array_map(fn($r) => ['v' => (string)$r['id'], 't' => $r['nome']],
+        all('SELECT id, nome FROM comunidade_categorias WHERE ativo = 1 AND FIND_IN_SET(?, tipos) ORDER BY ordem, nome', [$tipo]));
+}
+
+/** Organizações que a pessoa pode indicar como responsável (seletor do formulário). */
+function comunidade_organizacoes_da_pessoa(array $u): array
+{
+    if (pode_moderar($u)) {
+        $lista = all("SELECT id, nome, 'ativo' AS m_status FROM organizacoes WHERE status IN ('publicado','pendente') ORDER BY nome LIMIT 500");
+    } else {
+        $lista = all("SELECT o.id, o.nome, m.status AS m_status FROM organizacao_membros m JOIN organizacoes o ON o.id = m.organizacao_id
+            WHERE m.usuario_id = ? AND m.status IN ('ativo','pendente') AND o.status NOT IN ('rejeitado','arquivado') ORDER BY o.nome", [$u['id']]);
+    }
+    return array_map(fn($r) => ['v' => (string)$r['id'], 't' => $r['nome'] . ($r['m_status'] === 'pendente' ? ' (representação em análise)' : '')], $lista);
+}
+
+/** Dados que o formulário de edição deve mostrar: a revisão em aberto, se houver, senão a versão atual. */
+function comunidade_dados_edicao(string $tipo, array $item): array
+{
+    $aberta = comunidade_revisao_aberta($tipo, (int)$item['id']);
+    return $aberta ? comunidade_filtrar_campos($tipo, $aberta['dados']) : comunidade_filtrar_campos($tipo, $item);
+}
+
+/** Normaliza um link público: só http e https. Retorna [link ou null, erro ou null]. */
+function comunidade_link(string $valor): array
+{
+    $valor = trim($valor);
+    if ($valor === '') return [null, null];
+    if (!preg_match('#^[a-z][a-z0-9+.-]*:#i', $valor)) $valor = 'https://' . $valor;
+    if (!preg_match('#^https?://[^/\s]+\.[^/\s]+#i', $valor) || !filter_var($valor, FILTER_VALIDATE_URL) || mb_strlen($valor) > 255) {
+        return [null, 'Link inválido. Use o endereço completo, começando com https://'];
+    }
+    return [$valor, null];
+}
+
+/**
+ * Valida os campos de iniciativa ou organização vindos do formulário. Retorna [dados, erros].
+ * A imagem é tratada pela página (upload); aqui só é conferido o nome recebido em $in['imagem'].
+ */
+function validar_comunidade(string $tipo, array $in, array $u, ?array $item = null): array
+{
+    comunidade_tipo($tipo);
+    $e = [];
+    $linha = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', (string)($in[$k] ?? ''))), 0, $max);
+    $texto = fn($k, $max) => mb_substr(trim(str_replace("\r", '', (string)($in[$k] ?? ''))), 0, $max);
+    $d = [];
+
+    $d['nome'] = $linha('nome', 120);
+    if (mb_strlen($d['nome']) < 3) $e['nome'] = 'Escreva o nome, com pelo menos 3 caracteres.';
+
+    if ($tipo === 'organizacao') {
+        $d['natureza'] = array_key_exists($in['natureza'] ?? '', ORGANIZACAO_NATUREZAS) ? $in['natureza'] : '';
+        if ($d['natureza'] === '') $e['natureza'] = 'Escolha o tipo de organização.';
+    }
+
+    if ($tipo !== 'evento') {
+        $d['resumo'] = $linha('resumo', 200);
+        if (mb_strlen($d['resumo']) < 20) $e['resumo'] = 'Resuma em pelo menos 20 caracteres. Ele aparece nos cartões da lista.';
+    }
+
+    $d['descricao'] = $texto('descricao', 4000);
+    if (mb_strlen($d['descricao']) < 50) $e['descricao'] = 'Descreva com pelo menos 50 caracteres: o que faz, para quem e como participar.';
+
+    $d['categoria_id'] = (int)($in['categoria_id'] ?? 0);
+    if (!$d['categoria_id'] || !val('SELECT id FROM comunidade_categorias WHERE id = ? AND ativo = 1 AND FIND_IN_SET(?, tipos)', [$d['categoria_id'], $tipo])) {
+        $e['categoria_id'] = 'Escolha a área de atuação.';
+    }
+
+    if ($tipo !== 'evento') {
+        $d['abrangencia'] = array_key_exists($in['abrangencia'] ?? '', COMUNIDADE_ABRANGENCIAS) ? $in['abrangencia'] : '';
+        if ($d['abrangencia'] === '') $e['abrangencia'] = 'Escolha onde atua.';
+        $d['estado_id'] = $d['abrangencia'] === 'nacional' ? null : ((int)($in['estado_id'] ?? 0) ?: null);
+        $d['cidade_id'] = $d['abrangencia'] === 'local' ? ((int)($in['cidade_id'] ?? 0) ?: null) : null;
+        if (in_array($d['abrangencia'], ['local', 'estadual'], true)) {
+            if (!$d['estado_id'] || !val('SELECT id FROM estados WHERE id = ?', [$d['estado_id']])) {
+                $e['estado_id'] = 'Escolha o estado.';
+            } elseif ($d['abrangencia'] === 'local' && (!$d['cidade_id'] || !val('SELECT id FROM cidades WHERE id = ? AND estado_id = ?', [$d['cidade_id'], $d['estado_id']]))) {
+                $e['cidade_id'] = 'Escolha a cidade.';
+            }
+        }
+    }
+
+    $d['imagem'] = isset($in['imagem']) && preg_match('/^[a-f0-9]{24}\.(webp|jpg)$/', (string)$in['imagem']) ? $in['imagem'] : null;
+
+    // Contatos públicos: institucionais, nunca dados pessoais
+    $links = $tipo === 'organizacao' ? ['site', 'link_extra'] : ['site', 'link_participacao'];
+    $camposContato = array_merge($links, ['instagram', 'email_publico'], $tipo === 'organizacao' ? ['telefone_publico'] : []);
+    foreach ($links as $k) {
+        [$d[$k], $erro] = comunidade_link((string)($in[$k] ?? ''));
+        if ($erro) $e[$k] = $erro;
+    }
+    $insta = normalizar_instagram((string)($in['instagram'] ?? ''));
+    if ($insta !== '' && !preg_match('/^[a-z0-9._]{1,30}$/i', $insta)) $e['instagram'] = 'Instagram inválido. Use só o nome do perfil.';
+    $d['instagram'] = $insta !== '' ? $insta : null;
+
+    $email = mb_strtolower(trim((string)($in['email_publico'] ?? '')));
+    if ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190)) $e['email_publico'] = 'E-mail inválido.';
+    $d['email_publico'] = $email !== '' ? $email : null;
+
+    if ($tipo === 'organizacao') {
+        $tel = digitos((string)($in['telefone_publico'] ?? ''));
+        if ($tel !== '' && !validar_telefone($tel)) $e['telefone_publico'] = 'Telefone inválido. Use DDD e número.';
+        $d['telefone_publico'] = $tel !== '' ? $tel : null;
+    }
+
+    $temContato = (bool)array_filter(array_map(fn($k) => $d[$k] ?? null, $camposContato));
+    if (!$temContato && !array_intersect_key($e, array_flip($camposContato))) {
+        $e['contatos'] = 'Informe pelo menos um contato público ou link de participação.';
+    }
+
+    if ($tipo === 'iniciativa') {
+        $org = (int)($in['organizacao_id'] ?? 0);
+        $d['organizacao_id'] = $org ?: null;
+        if ($org && $org !== (int)($item['organizacao_id'] ?? 0) && comunidade_vinculo_organizacao($u, $org) === 'nao') {
+            $e['organizacao_id'] = 'Você só pode indicar uma organização que você representa.';
+        }
+    }
+
+    return [$d, $e];
+}
+
+/* ========== Consultas das listagens públicas ========== */
+
+/**
+ * WHERE das listagens públicas com os filtros: q (texto), categoria, estado e cidade.
+ * Itens de atuação nacional aparecem em qualquer região; estaduais aparecem nas cidades do estado.
+ */
+function comunidade_where(string $tipo, array $f, string $alias = 'x'): array
+{
+    $w = [comunidade_sql_visivel($alias)];
+    $p = [];
+    if (($f['q'] ?? '') !== '') {
+        $t = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\%', '\_'], (string)$f['q']) . '%';
+        if ($tipo === 'evento') {
+            $w[] = "($alias.nome LIKE ? OR $alias.descricao LIKE ?)";
+            array_push($p, $t, $t);
+        } else {
+            $w[] = "($alias.nome LIKE ? OR $alias.resumo LIKE ? OR $alias.descricao LIKE ?)";
+            array_push($p, $t, $t, $t);
+        }
+    }
+    if (!empty($f['categoria'])) {
+        $w[] = "$alias.categoria_id = ?";
+        $p[] = (int)$f['categoria'];
+    }
+    if ($tipo !== 'evento') {
+        if (!empty($f['cidade'])) {
+            $w[] = "($alias.abrangencia = 'nacional' OR ($alias.abrangencia = 'estadual' AND $alias.estado_id = (SELECT estado_id FROM cidades WHERE id = ?)) OR $alias.cidade_id = ?)";
+            array_push($p, (int)$f['cidade'], (int)$f['cidade']);
+        } elseif (!empty($f['estado'])) {
+            $w[] = "($alias.abrangencia = 'nacional' OR $alias.estado_id = ?)";
+            $p[] = (int)$f['estado'];
+        }
+    }
+    return [implode(' AND ', $w), $p];
+}
+
+/** SELECT público de um tipo, com nomes de categoria, cidade e estado. Nunca inclui quem cadastrou. */
+function comunidade_select(string $tipo, string $alias = 'x'): string
+{
+    $t = comunidade_tipo($tipo);
+    return 'SELECT ' . comunidade_colunas_publicas($tipo, $alias) . ", cat.nome AS categoria_nome, c.nome AS cidade_nome, es.uf, es.nome AS estado_nome
+        FROM {$t['tabela']} $alias
+        JOIN comunidade_categorias cat ON cat.id = $alias.categoria_id
+        LEFT JOIN cidades c ON c.id = $alias.cidade_id
+        LEFT JOIN estados es ON es.id = $alias.estado_id";
+}
+
+/** Onde o item atua: "Recife, PE", "Pernambuco", "Todo o Brasil" ou "Online". */
+function comunidade_local(array $x): string
+{
+    if (($x['modalidade'] ?? '') === 'online') return 'Online';
+    if (($x['abrangencia'] ?? '') === 'nacional') return 'Todo o Brasil';
+    if (!empty($x['cidade_nome'])) return $x['cidade_nome'] . ', ' . ($x['uf'] ?? '');
+    return (string)($x['estado_nome'] ?? '');
+}
+
+function comunidade_imagem_url(array $x): ?string
+{
+    return !empty($x['imagem']) && preg_match('/^[a-f0-9]{24}\.(webp|jpg)$/', (string)$x['imagem']) ? url('uploads/comunidade/' . $x['imagem']) : null;
+}
+
+/** Endereço de um item. */
+function comunidade_url(string $tipo, int $id): string
+{
+    return url(comunidade_tipo($tipo)['rota'] . '/' . $id);
+}
+
+/**
+ * Porta de entrada das páginas públicas da Comunidade. Com o módulo desligado, só a moderação entra.
+ * Com a Comunidade só para membros, visitantes vão para o login. Retorna a pessoa logada, ou null.
+ */
+function comunidade_acesso(): ?array
+{
+    $u = usuario_atual();
+    if (!comunidade_ativa() && !pode_moderar($u)) nao_encontrado();
+    if (!$u && !comunidade_publica()) return exigir_login();
+    return $u;
+}
+
+/**
+ * Como mostrar a situação de um item para quem o mantém. $x tem os campos do item e, com prefixo rev_,
+ * os da revisão mais recente (status, justificativa, enviado_em). Retorna [rótulo, classe, explicação].
+ */
+function comunidade_situacao(array $x): array
+{
+    $rev = $x['rev_status'] ?? null;
+    $motivo = trim((string)($x['rev_justificativa'] ?? ''));
+    switch ($x['status']) {
+        case 'rascunho':
+            return ['Rascunho', 'etiqueta', 'Ainda não foi enviado para análise.'];
+        case 'pendente':
+            return ['Em análise', 'etiqueta etiqueta-preta', 'A equipe vai analisar antes de publicar.'];
+        case 'rejeitado':
+            return ['Não aprovado', 'etiqueta etiqueta-vermelha', ($motivo !== '' ? "Motivo: $motivo " : '') . 'Corrija e envie de novo para uma nova análise.'];
+        case 'arquivado':
+            if ($rev === 'pendente') return ['Em análise', 'etiqueta etiqueta-preta', 'Reenviado para análise. Volta ao ar se for aprovado.'];
+            return ['Arquivado', 'etiqueta', 'Fora do ar.' . (!empty($x['arquivado_motivo']) ? ' Motivo: ' . $x['arquivado_motivo'] : '')];
+        default:
+            if ($rev === 'pendente') return ['No ar', 'etiqueta etiqueta-verde', 'Sua alteração está em análise. A versão anterior continua no ar.'];
+            if ($rev === 'rascunho') return ['No ar', 'etiqueta etiqueta-verde', 'Você tem uma alteração guardada como rascunho, ainda não enviada.'];
+            if ($rev === 'rejeitada') return ['No ar', 'etiqueta etiqueta-verde', 'Sua última alteração não foi aprovada.' . ($motivo !== '' ? " Motivo: $motivo" : '') . ' A versão anterior continua no ar.'];
+            return ['No ar', 'etiqueta etiqueta-verde', 'Publicado em ' . data_br($x['publicado_em']) . '.'];
+    }
+}
+
+/** Itens que a pessoa mantém (cadastrou ou representa), com a revisão mais recente de cada um. */
+function comunidade_minhas(array $u, string $tipo): array
+{
+    $t = comunidade_tipo($tipo);
+    $col = $t['coluna'];
+    $reps = "(SELECT organizacao_id FROM organizacao_membros WHERE usuario_id = ? AND status = 'ativo')";
+    $cond = $tipo === 'organizacao' ? "x.id IN $reps" : "x.organizacao_id IN $reps";
+    $membro = $tipo === 'organizacao' ? ', m.status AS representacao' : ', NULL AS representacao';
+    $joinMembro = $tipo === 'organizacao' ? 'LEFT JOIN organizacao_membros m ON m.organizacao_id = x.id AND m.usuario_id = ?' : '';
+    $params = $tipo === 'organizacao' ? [$u['id'], $u['id'], $u['id']] : [$u['id'], $u['id']];
+    return all("SELECT x.id, x.nome, x.status, x.publicado_em, x.arquivado_motivo, x.criado_em, x.atualizado_em, x.cadastrado_por,
+            r.id AS rev_id, r.status AS rev_status, r.justificativa AS rev_justificativa, r.enviado_em AS rev_enviado_em $membro
+        FROM {$t['tabela']} x
+        LEFT JOIN comunidade_revisoes r ON r.id = (SELECT MAX(r2.id) FROM comunidade_revisoes r2 WHERE r2.$col = x.id)
+        $joinMembro
+        WHERE x.cadastrado_por = ? OR $cond
+        ORDER BY COALESCE(x.atualizado_em, x.criado_em) DESC, x.id DESC", $params);
+}
+
+/** Caminho do formulário de um item (sem o base_path), para redirect() e url(). */
+function comunidade_caminho_edicao(string $tipo, ?int $id = null): string
+{
+    comunidade_tipo($tipo);
+    $base = ['iniciativa' => 'conta/iniciativas', 'organizacao' => 'conta/organizacoes', 'evento' => 'conta/eventos'][$tipo];
+    return $base . '/' . ($id ? $id : 'nova');
+}
+
+function comunidade_url_edicao(string $tipo, ?int $id = null): string
+{
+    return url(comunidade_caminho_edicao($tipo, $id));
+}
