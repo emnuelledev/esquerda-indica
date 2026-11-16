@@ -82,12 +82,13 @@ rsync_ok=0; command -v rsync >/dev/null && rsync_ok=1
 if [ $rsync_ok = 1 ]; then
   rsync -a --delete \
     --exclude '.git' --exclude 'app/config.php' --exclude 'public/uploads/fotos/*' --exclude 'storage/excluidos/*' \
+    --exclude 'public/uploads/comunidade/*' --exclude 'storage/comunidade/*' \
     "$ORIGEM/" "$PASTA/"
 else
   cp -a "$ORIGEM/." "$PASTA/"
 fi
 rm -rf "$TMP"
-mkdir -p "$PASTA/public/uploads/fotos" "$PASTA/storage/excluidos"
+mkdir -p "$PASTA/public/uploads/fotos" "$PASTA/storage/excluidos" "$PASTA/public/uploads/comunidade" "$PASTA/storage/comunidade"
 ok "arquivos copiados"
 
 # ========== banco e configuração

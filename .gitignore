@@ -6,6 +6,10 @@ public/uploads/fotos/*
 !public/uploads/fotos/.gitkeep
 storage/excluidos/*
 !storage/excluidos/.gitkeep
+public/uploads/comunidade/*
+!public/uploads/comunidade/.gitkeep
+storage/comunidade/*
+!storage/comunidade/.gitkeep
 
 # Sistema e editores
 .DS_Store
