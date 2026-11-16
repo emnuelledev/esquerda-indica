@@ -14,11 +14,24 @@ const CONFIG_PADRAO = [
     'vagas_ativas'           => '1',
     'vagas_limite_padrao'    => '3',
     'vagas_validade_dias'    => '30',
+    // Comunidade: 'previa' = aprovação obrigatória antes de publicar. 'automatica' fica preparada.
+    'comunidade_ativa'                 => '1',
+    'comunidade_publica'               => '1',
+    'comunidade_moderacao_iniciativa'  => 'previa',
+    'comunidade_moderacao_organizacao' => 'previa',
+    'comunidade_moderacao_evento'      => 'previa',
 ];
+
+/** Cache das configurações, compartilhado por cfg() e cfg_salvar(). */
+function &cfg_cache(): ?array
+{
+    static $cache = null;
+    return $cache;
+}
 
 function cfg(string $chave): string
 {
-    static $cache = null;
+    $cache = &cfg_cache();
     if ($cache === null) {
         $cache = CONFIG_PADRAO;
         try {
@@ -35,6 +48,9 @@ function cfg_salvar(array $valores): void
     foreach ($valores as $k => $v) {
         q('INSERT INTO configuracoes (chave, valor) VALUES (?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', [$k, (string)$v]);
     }
+    // Recarrega na próxima leitura, para a mesma requisição já ver os valores novos
+    $cache = &cfg_cache();
+    $cache = null;
 }
 
 /* ========== Política de edição do perfil ========== */

@@ -256,6 +256,7 @@ function excluir_usuario(int $uid, string $autorTipo, string $resumo, ?string $m
         historico($uid, $label, $autorTipo === 'admin' ? 'exclusao_admin' : 'exclusao_usuario', $resumo,
             ['perfil' => $snap, 'pedidos' => $pedidos, 'vagas' => $vagas, 'motivo' => $motivo], $autorTipo);
         q('UPDATE historico SET usuario_label = ? WHERE usuario_id = ?', [$label . ' [excluído]', $uid]);
+        comunidade_ao_excluir_usuario($uid);
         q('DELETE FROM usuarios WHERE id = ?', [$uid]);
     });
     // A foto fica guardada fora da pasta pública, junto do histórico
