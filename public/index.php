@@ -61,6 +61,9 @@ $rotas = [
     '#^/admin/historico/(\d+)$#' => 'admin/historico_item',
     '/admin/servicos'            => 'admin/servicos',
     '/admin/vagas'               => 'admin/vagas',
+    '/admin/comunidade'                     => 'admin/comunidade',
+    '#^/admin/comunidade/revisoes/(\d+)$#'  => 'admin/comunidade_revisao',
+    '/admin/comunidade/item'                => 'admin/comunidade_item',
     '/admin/planos'              => 'admin/planos',
     '/admin/configuracoes'       => 'admin/configuracoes',
 ];
