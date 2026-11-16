@@ -1043,3 +1043,108 @@ function comunidade_url_edicao(string $tipo, ?int $id = null): string
 {
     return url(comunidade_caminho_edicao($tipo, $id));
 }
+
+/* ========== Moderação: fila, decisões e representações ========== */
+
+/** Quantas coisas esperam a moderação: envios em análise e pedidos de representação. */
+function comunidade_pendencias(): int
+{
+    try {
+        return (int)val("SELECT (SELECT COUNT(*) FROM comunidade_revisoes WHERE status = 'pendente')
+            + (SELECT COUNT(*) FROM organizacao_membros m JOIN organizacoes o ON o.id = m.organizacao_id
+               WHERE m.status = 'pendente' AND o.status = 'publicado')");
+    } catch (Throwable $e) {
+        return 0; // Banco ainda sem o módulo
+    }
+}
+
+/**
+ * Revisões com o nome do item e de quem enviou (uso exclusivo da moderação).
+ * $status: 'pendente' (fila, mais antigas primeiro) ou 'decididas' (histórico, mais recentes primeiro).
+ */
+function comunidade_revisoes_moderacao(string $status, string $tipo = '', int $limite = 50, int $pular = 0): array
+{
+    $w = $status === 'pendente' ? "r.status = 'pendente'" : "r.status IN ('aprovada','rejeitada')";
+    $p = [];
+    if ($tipo !== '') {
+        comunidade_tipo($tipo);
+        $w .= ' AND r.tipo = ?';
+        $p[] = $tipo;
+    }
+    $ordem = $status === 'pendente' ? 'r.enviado_em ASC, r.id ASC' : 'r.decidido_em DESC, r.id DESC';
+    return all("SELECT r.id, r.tipo, r.status, r.primeiro_envio, r.justificativa, r.enviado_em, r.decidido_em, r.decidido_por,
+            COALESCE(o.nome, i.nome, ev.nome) AS item_nome, COALESCE(o.status, i.status, ev.status) AS item_status,
+            COALESCE(r.organizacao_id, r.iniciativa_id, r.evento_id) AS item_id,
+            u.responsavel AS autor_nome, u.email AS autor_email, d.responsavel AS moderador_nome
+        FROM comunidade_revisoes r
+        LEFT JOIN organizacoes o ON o.id = r.organizacao_id
+        LEFT JOIN iniciativas i ON i.id = r.iniciativa_id
+        LEFT JOIN eventos ev ON ev.id = r.evento_id
+        LEFT JOIN usuarios u ON u.id = r.autor_id
+        LEFT JOIN usuarios d ON d.id = r.decidido_por
+        WHERE $w ORDER BY $ordem LIMIT " . max(1, $limite) . ' OFFSET ' . max(0, $pular), $p);
+}
+
+/** Pedidos de representação de organizações (uso exclusivo da moderação). */
+function comunidade_representacoes(string $status = 'pendente'): array
+{
+    return all("SELECT m.*, o.nome AS org_nome, o.status AS org_status, o.cadastrado_por, u.responsavel AS usuario_nome, u.email AS usuario_email
+        FROM organizacao_membros m JOIN organizacoes o ON o.id = m.organizacao_id JOIN usuarios u ON u.id = m.usuario_id
+        WHERE m.status = ? ORDER BY m.solicitado_em ASC LIMIT 200", [$status]);
+}
+
+/**
+ * Decide um vínculo de representação: 'confirmar' (pendente para ativo), 'recusar' (pendente para recusado)
+ * ou 'revogar' (ativo para revogado). Sempre registrado no histórico.
+ */
+function comunidade_decidir_representacao(array $mod, int $orgId, int $uid, string $decisao): void
+{
+    if (!pode_moderar($mod)) throw new ComunidadeErro('Só a administração pode decidir representações.');
+    $mapa = ['confirmar' => ['pendente', 'ativo', 'Confirmou'], 'recusar' => ['pendente', 'recusado', 'Recusou'], 'revogar' => ['ativo', 'revogado', 'Revogou']];
+    if (!isset($mapa[$decisao])) throw new ComunidadeErro('Decisão desconhecida.');
+    [$de, $para, $verbo] = $mapa[$decisao];
+    transacao(function () use ($mod, $orgId, $uid, $de, $para, $verbo, $decisao) {
+        $m = one('SELECT m.*, o.nome FROM organizacao_membros m JOIN organizacoes o ON o.id = m.organizacao_id
+            WHERE m.organizacao_id = ? AND m.usuario_id = ? FOR UPDATE', [$orgId, $uid]);
+        if (!$m || $m['status'] !== $de) throw new ComunidadeErro('Este vínculo já foi decidido ou não existe mais.');
+        q('UPDATE organizacao_membros SET status = ?, decidido_por = ?, decidido_em = NOW() WHERE organizacao_id = ? AND usuario_id = ?',
+            [$para, $mod['id'], $orgId, $uid]);
+        $u = one('SELECT * FROM usuarios WHERE id = ?', [$uid]);
+        historico($uid, $u ? label_usuario($u) : null, 'comunidade_moderacao',
+            "$verbo a representação da organização \"{$m['nome']}\"", ['organizacao' => $orgId, 'decisao' => $decisao], 'admin');
+    });
+}
+
+/** Rótulos dos campos, para a moderação comparar versões. */
+const COMUNIDADE_ROTULOS = [
+    'nome' => 'Nome', 'natureza' => 'Tipo', 'resumo' => 'Resumo', 'descricao' => 'Descrição', 'categoria_id' => 'Área',
+    'abrangencia' => 'Onde atua', 'estado_id' => 'Estado', 'cidade_id' => 'Cidade', 'imagem' => 'Imagem', 'site' => 'Site',
+    'instagram' => 'Instagram', 'email_publico' => 'E-mail', 'telefone_publico' => 'Telefone', 'link_extra' => 'Outro link',
+    'link_participacao' => 'Link para participar', 'organizacao_id' => 'Organização', 'iniciativa_id' => 'Iniciativa',
+    'inicio_em' => 'Início', 'fim_em' => 'Término', 'fuso' => 'Fuso', 'modalidade' => 'Modalidade', 'local_publico' => 'Local',
+    'link_inscricao' => 'Link de inscrição',
+];
+
+/** Valor de um campo em texto legível (nomes no lugar de ids, datas formatadas). */
+function comunidade_valor_legivel(string $campo, $valor, array $dados = []): string
+{
+    if ($valor === null || $valor === '') return '';
+    switch ($campo) {
+        case 'categoria_id': return (string)val('SELECT nome FROM comunidade_categorias WHERE id = ?', [$valor]);
+        case 'estado_id': return (string)val('SELECT nome FROM estados WHERE id = ?', [$valor]);
+        case 'cidade_id': return (string)val('SELECT nome FROM cidades WHERE id = ?', [$valor]);
+        case 'organizacao_id': return (string)val('SELECT nome FROM organizacoes WHERE id = ?', [$valor]);
+        case 'iniciativa_id': return (string)val('SELECT nome FROM iniciativas WHERE id = ?', [$valor]);
+        case 'natureza': return ORGANIZACAO_NATUREZAS[$valor] ?? (string)$valor;
+        case 'abrangencia': return COMUNIDADE_ABRANGENCIAS[$valor] ?? (string)$valor;
+        case 'modalidade': return EVENTO_MODALIDADES[$valor] ?? (string)$valor;
+        case 'fuso': return EVENTO_FUSOS[$valor] ?? (string)$valor;
+        case 'telefone_publico': return fmt_telefone((string)$valor);
+        case 'imagem': return 'Imagem enviada';
+        case 'inicio_em':
+        case 'fim_em':
+            [$d, $h] = evento_no_fuso((string)$valor, (string)($dados['fuso'] ?? 'America/Sao_Paulo'));
+            return date('d/m/Y', strtotime($d)) . ' ' . $h;
+    }
+    return (string)$valor;
+}
