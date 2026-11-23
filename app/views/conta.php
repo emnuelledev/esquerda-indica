@@ -76,6 +76,7 @@
     <form method="post" action="<?= e(url('conta/sessoes')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair dos outros aparelhos</span><?= icon('seta') ?></button></form>
     <a class="menu-item" href="<?= e(url('conta/solicitar')) ?>"><?= icon('caixa') ?><span>Meus pedidos de alteração</span><?= icon('seta') ?></a>
     <?php if (comunidade_ativa()): ?><a class="menu-item" href="<?= e(url('conta/publicacoes')) ?>"><?= icon('comunidade') ?><span>Minhas publicações na Comunidade</span><?= icon('seta') ?></a><?php endif; ?>
+    <?php if (pode_editar_midia($p)): ?><a class="menu-item" href="<?= e(url('midia')) ?>"><?= icon('globo') ?><span>Curadoria da Central Política</span><?= icon('seta') ?></a><?php endif; ?>
     <a class="menu-item" href="<?= e(url('privacidade')) ?>"><?= icon('cadeado') ?><span>Privacidade e dados</span><?= icon('seta') ?></a>
   </nav>
 </section>

@@ -24,6 +24,7 @@
     <a class="menu-item" href="<?= e(url('admin/historico')) ?>"><?= icon('historico') ?><span>Histórico de atualizações</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/vagas')) ?>"><?= icon('vaga') ?><span>Vagas de emprego</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/comunidade')) ?>"><?= icon('comunidade') ?><span>Moderação da Comunidade<?php if ($comunidadePendentes): ?> <b class="etiqueta etiqueta-vermelha"><?= $comunidadePendentes ?></b><?php endif; ?></span><?= icon('seta') ?></a>
+    <a class="menu-item" href="<?= e(url('midia')) ?>"><?= icon('globo') ?><span>Curadoria da Central Política</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/servicos')) ?>"><?= icon('etiqueta') ?><span>Tipos de serviço</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/planos')) ?>"><?= icon('plano') ?><span>Planos</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/configuracoes')) ?>"><?= icon('ajustes') ?><span>Configurações</span><?= icon('seta') ?></a>

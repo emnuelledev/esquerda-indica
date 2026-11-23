@@ -65,6 +65,13 @@ if (is_post()) {
             flash('sucesso', 'Conta bloqueada. O perfil saiu das buscas.');
             redirect($aqui);
 
+        case 'permissao_midia':
+            // Editor de mídia: acesso só à curadoria da Central Política (/midia), sem o painel da administração
+            $dar = input('valor') === '1';
+            conceder_permissao($eu, $id, PERMISSAO_EDITOR_MIDIA, $dar);
+            flash('sucesso', $dar ? 'Permissão de editor de mídia concedida. A pessoa acessa a curadoria pela Minha conta.' : 'Permissão de editor de mídia retirada.');
+            redirect($aqui);
+
         case 'confirmar_email':
             // Para quando o e-mail de confirmação não chega: a administração confirma à mão
             q("UPDATE usuarios SET status = 'ativo', email_confirmado_em = COALESCE(email_confirmado_em, NOW()) WHERE id = ? AND status = 'pendente'", [$id]);

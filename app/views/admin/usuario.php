@@ -138,6 +138,9 @@
     <?php if ($p['status'] === 'pendente'): ?>
       <form method="post" action="<?= e($aqui) ?>"><?= csrf_field() ?><input type="hidden" name="acao" value="confirmar_email"><button type="submit" class="menu-item"><?= icon('email') ?><span>Confirmar e-mail à mão</span><?= icon('seta') ?></button></form>
     <?php endif; ?>
+    <?php $ehEditor = tem_permissao($p, PERMISSAO_EDITOR_MIDIA); ?>
+    <form method="post" action="<?= e($aqui) ?>"><?= csrf_field() ?><input type="hidden" name="acao" value="permissao_midia"><input type="hidden" name="valor" value="<?= $ehEditor ? '0' : '1' ?>">
+      <button type="submit" class="menu-item"><?= icon('editar') ?><span><?= $ehEditor ? 'Retirar permissão de editor de mídia' : 'Tornar editor de mídia (curadoria da Central Política)' ?></span><?= icon('seta') ?></button></form>
     <?php if ($p['status'] !== 'bloqueado'): ?>
       <button type="button" class="menu-item" data-abrir="#dialogo-bloquear"><?= icon('bloquear') ?><span>Bloquear conta</span><?= icon('seta') ?></button>
     <?php else: ?>
