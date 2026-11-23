@@ -14,7 +14,7 @@ if ($q !== '') {
     $dig = digitos($q);
     array_push($p, $t, $t, $t, $dig !== '' ? "%$dig%" : $t, $dig !== '' ? "%$dig%" : $t);
 }
-if ($status === 'ativo' || $status === 'bloqueado') { $w[] = 'u.status = ?'; $p[] = $status; }
+if (in_array($status, ['ativo', 'bloqueado', 'pendente'], true)) { $w[] = 'u.status = ?'; $p[] = $status; }
 if ($status === 'sem_alteracoes') $w[] = 'u.edicoes_usadas >= u.edicoes_limite';
 if ($status === 'empresas') $w[] = 'u.cnpj IS NOT NULL';
 $where = implode(' AND ', $w);

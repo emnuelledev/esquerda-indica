@@ -9,9 +9,16 @@ if (is_post()) {
     [$emp, $errosEmp] = validar_empresa($_POST);
     $erros += $errosEmp;
 
+    $confirmar = confirmacao_email_ligada();
     $email = mb_strtolower(trim((string)input('email')));
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) $erros['email'] = 'Informe um e-mail válido.';
-    elseif (val('SELECT id FROM usuarios WHERE email = ?', [$email])) $erros['email'] = 'Já existe uma conta com este e-mail. Tente entrar ou recuperar a senha.';
+    $jaExiste = false;
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
+        $erros['email'] = 'Informe um e-mail válido.';
+    } elseif (val('SELECT id FROM usuarios WHERE email = ?', [$email])) {
+        // Com a confirmação ligada, a resposta é a mesma de um cadastro novo (não revela quem faz parte da rede)
+        if ($confirmar) $jaExiste = true;
+        else $erros['email'] = 'Já existe uma conta com este e-mail. Tente entrar ou recuperar a senha.';
+    }
 
     $senha = (string)($_POST['senha'] ?? '');
     if (mb_strlen($senha) < 8) $erros['senha'] = 'A senha precisa ter pelo menos 8 caracteres.';
@@ -29,9 +36,27 @@ if (is_post()) {
         redirect('cadastro');
     }
 
-    $uid = transacao(function () use ($d, $emp, $extras, $email, $senha, $foto) {
-        q('INSERT INTO usuarios (email, senha_hash, responsavel, edicoes_limite, lgpd_aceite_em, foto) VALUES (?,?,?,?,NOW(),?)', [
-            $email, password_hash($senha, PASSWORD_DEFAULT), $d['responsavel'], (int)cfg('edicoes_padrao'), $foto,
+    // Limite por conexão: só conta envios completos (erros de digitação não gastam o limite)
+    if (!limite_consumir('cadastro', ip(), 10, 60)) {
+        apagar_foto($foto);
+        guardar_form($_POST, []);
+        flash('erro', 'Muitos cadastros feitos a partir desta conexão. Tente de novo em uma hora.');
+        redirect('cadastro');
+    }
+
+    $hash = password_hash($senha, PASSWORD_DEFAULT);
+
+    if ($jaExiste) {
+        // Nada é criado. Quem tem a conta recebe um aviso (no máximo 3 por dia).
+        apagar_foto($foto);
+        if (limite_consumir('aviso_cadastro_existente', $email, 3, 24 * 60)) avisar_email_ja_cadastrado($email);
+        $_SESSION['cadastro_email'] = $email;
+        redirect('cadastro/enviado');
+    }
+
+    $uid = transacao(function () use ($d, $emp, $extras, $email, $hash, $foto, $confirmar) {
+        q('INSERT INTO usuarios (email, senha_hash, status, responsavel, edicoes_limite, lgpd_aceite_em, foto) VALUES (?,?,?,?,?,NOW(),?)', [
+            $email, $hash, $confirmar ? 'pendente' : 'ativo', $d['responsavel'], (int)cfg('edicoes_padrao'), $foto,
         ]);
         $uid = (int)db()->lastInsertId();
         salvar_perfil($uid, $d + $emp, $extras);
@@ -40,9 +65,17 @@ if (is_post()) {
     });
 
     $u = one('SELECT * FROM usuarios WHERE id = ?', [$uid]);
-    fazer_login($u);
     $snap = perfil_snapshot($uid);
     historico($uid, label_usuario($u), 'cadastro', 'Criou a conta e aceitou a política de privacidade', ['perfil' => $snap], 'usuario');
+
+    if ($confirmar) {
+        // A conta só entra e aparece nas buscas depois de confirmar o e-mail
+        enviar_confirmacao_email($u);
+        $_SESSION['cadastro_email'] = $email;
+        redirect('cadastro/enviado');
+    }
+
+    fazer_login($u);
     if ($emp['cnpj'] && direito_vagas($u)['habilitado']) {
         flash('sucesso', 'Cadastro feito. Seu perfil já aparece nas buscas e você já pode anunciar vagas.');
         redirect('conta/vagas');

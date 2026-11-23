@@ -5,7 +5,7 @@
   <h1 class="perfil-nome" style="font-size:28px"><?= e(nome_exibicao($p)) ?></h1>
   <p class="perfil-resp"><?= e($p['responsavel']) ?><br><?= e($p['email']) ?></p>
   <div class="perfil-meta">
-    <?php if ($p['status'] === 'bloqueado'): ?><span class="etiqueta etiqueta-vermelha"><?= icon('bloquear') ?> Bloqueado</span><?php else: ?><span class="etiqueta etiqueta-verde"><?= icon('check') ?> Ativo</span><?php endif; ?>
+    <?php if ($p['status'] === 'bloqueado'): ?><span class="etiqueta etiqueta-vermelha"><?= icon('bloquear') ?> Bloqueado</span><?php elseif ($p['status'] === 'pendente'): ?><span class="etiqueta"><?= icon('email') ?> Aguardando confirmação do e-mail</span><?php else: ?><span class="etiqueta etiqueta-verde"><?= icon('check') ?> Ativo</span><?php endif; ?>
     <span class="etiqueta"><?= e(servico_label($p)) ?></span>
     <?php if ($p['cnpj']): ?><span class="etiqueta etiqueta-preta"><?= icon('predio') ?> CNPJ <?= e(fmt_cnpj($p['cnpj'])) ?></span><?php endif; ?>
     <span class="perfil-local"><?= icon('local') ?><?= e(local_label($p)) ?></span>
@@ -135,7 +135,10 @@
 
 <section class="secao">
   <nav class="menu">
-    <?php if ($p['status'] === 'ativo'): ?>
+    <?php if ($p['status'] === 'pendente'): ?>
+      <form method="post" action="<?= e($aqui) ?>"><?= csrf_field() ?><input type="hidden" name="acao" value="confirmar_email"><button type="submit" class="menu-item"><?= icon('email') ?><span>Confirmar e-mail à mão</span><?= icon('seta') ?></button></form>
+    <?php endif; ?>
+    <?php if ($p['status'] !== 'bloqueado'): ?>
       <button type="button" class="menu-item" data-abrir="#dialogo-bloquear"><?= icon('bloquear') ?><span>Bloquear conta</span><?= icon('seta') ?></button>
     <?php else: ?>
       <form method="post" action="<?= e($aqui) ?>"><?= csrf_field() ?><input type="hidden" name="acao" value="desbloquear"><button type="submit" class="menu-item"><?= icon('desbloquear') ?><span>Desbloquear conta</span><?= icon('seta') ?></button></form>

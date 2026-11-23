@@ -17,6 +17,13 @@ if (is_post()) {
         guardar_form(['email' => $email], ['senha' => 'E-mail ou senha incorretos.']);
         redirect('entrar');
     }
+    if ($u['status'] === 'pendente') {
+        // Senha certa, mas o e-mail ainda não foi confirmado (só aqui dá para saber que a conta existe)
+        $_SESSION['cadastro_email'] = $email;
+        guardar_form(['email' => $email], []);
+        flash('erro', 'Confirme seu e-mail para entrar. Se o link não chegou, peça um novo.');
+        redirect('confirmar-email/reenviar');
+    }
     if ($u['status'] === 'bloqueado') {
         guardar_form(['email' => $email], []);
         flash('erro', 'Esta conta está bloqueada. Fale com a administração do grupo.');

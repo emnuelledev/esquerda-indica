@@ -65,6 +65,14 @@ if (is_post()) {
             flash('sucesso', 'Conta bloqueada. O perfil saiu das buscas.');
             redirect($aqui);
 
+        case 'confirmar_email':
+            // Para quando o e-mail de confirmação não chega: a administração confirma à mão
+            q("UPDATE usuarios SET status = 'ativo', email_confirmado_em = COALESCE(email_confirmado_em, NOW()) WHERE id = ? AND status = 'pendente'", [$id]);
+            q('UPDATE email_tokens SET usado = 1 WHERE usuario_id = ?', [$id]);
+            historico($id, $label, 'cadastro', 'E-mail confirmado pela administração');
+            flash('sucesso', 'Cadastro confirmado. A pessoa já pode entrar e aparece nas buscas.');
+            redirect($aqui);
+
         case 'desbloquear':
             q("UPDATE usuarios SET status = 'ativo', bloqueio_motivo = NULL WHERE id = ?", [$id]);
             historico($id, $label, 'desbloqueio', 'Conta desbloqueada');
@@ -79,6 +87,7 @@ if (is_post()) {
                 redirect($aqui);
             }
             q('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [password_hash($nova, PASSWORD_DEFAULT), $id]);
+            encerrar_sessoes($id, false);
             limpar_falhas_login($p['email']);
             historico($id, $label, 'senha_admin', 'Nova senha definida pela administração');
             flash('sucesso', 'Nova senha definida. Passe a senha para o usuário por um canal seguro.');

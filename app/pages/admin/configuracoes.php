@@ -9,6 +9,9 @@ if (is_post()) {
         'vagas_ativas'           => input('vagas_ativas') ? '1' : '0',
         'vagas_limite_padrao'    => max(0, min(50, (int)input('vagas_limite_padrao'))),
         'vagas_validade_dias'    => max(1, min(365, (int)input('vagas_validade_dias'))),
+        'cadastro_confirmar_email' => input('cadastro_confirmar_email') ? '1' : '0',
+        'sessao_inatividade_dias'  => max(1, min(30, (int)input('sessao_inatividade_dias'))),
+        'retencao_excluidos_dias'  => max(30, min(1825, (int)input('retencao_excluidos_dias'))),
     ];
     $mud = [];
     foreach ($novo as $k => $val) if ((string)cfg($k) !== (string)$val) $mud[] = ['campo' => $k, 'antes' => cfg($k), 'depois' => (string)$val];

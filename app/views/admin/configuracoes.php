@@ -36,6 +36,25 @@
       <label class="campo-rotulo" for="c-val">Dias que cada vaga fica no ar</label>
       <input class="entrada" id="c-val" name="vagas_validade_dias" value="<?= (int)cfg('vagas_validade_dias') ?>" inputmode="numeric" style="max-width:140px">
     </div>
+  </section>
+
+  <section class="form-bloco">
+    <h2 class="form-bloco-titulo">Segurança e privacidade</h2>
+    <label class="chave-linha">
+      <span><strong>Confirmar e-mail no cadastro</strong><br><span class="texto-fraco texto-pequeno">Conta nova só entra e aparece nas buscas depois de clicar no link do e-mail. Desligue só se o envio de e-mails do servidor não estiver funcionando: sem confirmação, qualquer pessoa vê os contatos da rede logo após se cadastrar.</span></span>
+      <input type="checkbox" name="cadastro_confirmar_email" value="1"<?= cfg('cadastro_confirmar_email') === '1' ? ' checked' : '' ?>>
+      <span class="chave" aria-hidden="true"></span>
+    </label>
+    <div class="campo">
+      <label class="campo-rotulo" for="c-inat">Dias sem uso até pedir login de novo</label>
+      <input class="entrada" id="c-inat" name="sessao_inatividade_dias" value="<?= (int)cfg('sessao_inatividade_dias') ?>" inputmode="numeric" style="max-width:140px">
+      <p class="campo-ajuda">De 1 a 30. A sessão também acaba em 30 dias, e trocar a senha desconecta os outros aparelhos.</p>
+    </div>
+    <div class="campo">
+      <label class="campo-rotulo" for="c-ret">Dias que os dados de contas excluídas ficam guardados</label>
+      <input class="entrada" id="c-ret" name="retencao_excluidos_dias" value="<?= (int)cfg('retencao_excluidos_dias') ?>" inputmode="numeric" style="max-width:140px">
+      <p class="campo-ajuda">De 30 a 1825. Depois disso, a limpeza diária apaga a foto e tira os dados pessoais do histórico. O prazo precisa bater com a política de privacidade.</p>
+    </div>
     <button type="submit" class="botao botao-primario botao-bloco"><?= icon('check') ?> Salvar configurações</button>
   </section>
 </form>

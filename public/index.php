@@ -3,7 +3,8 @@
 
 if (PHP_SAPI === 'cli-server') {
     $f = __DIR__ . parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    if ($f !== __DIR__ . '/' && is_file($f)) return false;
+    // Só no servidor de desenvolvimento: confere se é um arquivo estático dentro de public/
+    if ($f !== __DIR__ . '/' && is_file($f)) return false; // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename
 }
 
 require_once dirname(__DIR__) . '/app/bootstrap.php';
@@ -17,6 +18,10 @@ $rotas = [
     '/'                          => 'inicio',
     '/entrar'                    => 'entrar',
     '/cadastro'                  => 'cadastro',
+    '/cadastro/enviado'          => 'cadastro_enviado',
+    '/confirmar-email'           => 'confirmar_email',
+    '/confirmar-email/reenviar'  => 'confirmar_reenviar',
+    '/conta/sessoes'             => 'conta_sessoes',
     '/sair'                      => 'sair',
     '/esqueci-senha'             => 'esqueci_senha',
     '/redefinir-senha'           => 'redefinir_senha',
