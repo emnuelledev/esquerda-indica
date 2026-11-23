@@ -25,7 +25,15 @@ function enviar_email(string $para, string $assunto, string $html): bool
         $host = $m['smtp_host'];
         $port = (int)($m['smtp_port'] ?? 587);
         $sec = $m['smtp_secure'] ?? 'tls';
-        $sock = @stream_socket_client(($sec === 'ssl' ? 'ssl://' : 'tcp://') . "$host:$port", $errno, $errstr, 15);
+        // Certificado do servidor sempre conferido, inclusive no STARTTLS
+        $ctx = stream_context_create(['ssl' => [
+            'verify_peer' => true,
+            'verify_peer_name' => true,
+            'peer_name' => $host,
+            'SNI_enabled' => true,
+            'allow_self_signed' => false,
+        ]]);
+        $sock = @stream_socket_client(($sec === 'ssl' ? 'ssl://' : 'tcp://') . "$host:$port", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
         if (!$sock) throw new RuntimeException("SMTP: $errstr");
         stream_set_timeout($sock, 15);
 
@@ -49,8 +57,10 @@ function enviar_email(string $para, string $assunto, string $html): bool
         $cmd("EHLO $eu", [250]);
         if ($sec === 'tls') {
             $cmd('STARTTLS', [220]);
-            stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
+            smtp_iniciar_tls($sock);
             $cmd("EHLO $eu", [250]);
+        } elseif ($sec !== 'ssl' && !empty($m['smtp_user']) && !smtp_host_local($host)) {
+            throw new RuntimeException("SMTP: login sem criptografia recusado. Use smtp_secure 'tls' ou 'ssl'.");
         }
         if (!empty($m['smtp_user'])) {
             $cmd('AUTH LOGIN', [334]);
@@ -69,6 +79,22 @@ function enviar_email(string $para, string $assunto, string $html): bool
         error_log('[pp] falha no envio de e-mail: ' . $e->getMessage());
         return false;
     }
+}
+
+/**
+ * Liga o TLS depois do STARTTLS. Se a criptografia não for estabelecida, lança exceção e nada mais
+ * é enviado pela conexão: nem login, nem mensagem.
+ */
+function smtp_iniciar_tls($sock): void
+{
+    $cripto = @stream_socket_enable_crypto($sock, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT);
+    if ($cripto !== true) throw new RuntimeException('SMTP: não foi possível estabelecer TLS com o servidor; envio cancelado.');
+}
+
+/** Servidor de e-mail na própria máquina, onde login sem criptografia não sai para a rede. */
+function smtp_host_local(string $host): bool
+{
+    return in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true);
 }
 
 function email_modelo(string $titulo, string $texto, ?string $botaoTexto = null, ?string $botaoUrl = null): string
