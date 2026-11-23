@@ -16,4 +16,13 @@ if (!is_array($teste) || !preg_match('/_teste$/', (string)($teste['name'] ?? '')
     exit('db_teste ausente');
 }
 $GLOBALS['CONFIG']['db'] = $teste;
+
+// Central Política: nos testes, nenhuma consulta sai para a internet. As respostas falsas vêm de um arquivo
+// escrito pelo próprio teste (central_fake() em tests/central_test.php); sem arquivo, toda consulta falha.
+$GLOBALS['CENTRAL_DNS'] = fn(string $host) => ['93.184.216.34'];
+$GLOBALS['CENTRAL_HTTP'] = function (string $url): array {
+    $mapa = json_decode((string)@file_get_contents(sys_get_temp_dir() . '/ei_central_fake.json'), true) ?: [];
+    foreach ($mapa as $prefixo => $resposta) if (str_starts_with($url, $prefixo)) return $resposta;
+    return ['status' => 503, 'corpo' => ''];
+};
 require dirname(__DIR__) . '/public/index.php';

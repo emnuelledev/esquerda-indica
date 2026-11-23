@@ -80,10 +80,17 @@ function testes_limpar(): void
 {
     db()->exec('SET FOREIGN_KEY_CHECKS = 0');
     foreach (['comunidade_revisoes', 'organizacao_membros', 'eventos', 'iniciativas', 'organizacoes', 'historico', 'vagas', 'solicitacoes',
-        'email_tokens', 'senha_tokens', 'tentativas_login', 'limites_taxa', 'usuarios'] as $t) {
+        'email_tokens', 'senha_tokens', 'tentativas_login', 'limites_taxa', 'usuarios',
+        'cp_evidencias', 'cp_afirmacoes', 'cp_decisoes', 'cp_noticias', 'cp_api_cache', 'cp_votacoes', 'cp_sincronizacoes', 'usuario_permissoes'] as $t) {
         db()->exec("DELETE FROM $t");
     }
+    // Fontes criadas pelos testes (domínios .teste); as fontes da migração ficam
+    db()->exec("DELETE FROM cp_fontes WHERE dominio LIKE '%.teste'");
     db()->exec('SET FOREIGN_KEY_CHECKS = 1');
+    // Central Política: sem respostas falsas pendentes de outro teste
+    unset($GLOBALS['CENTRAL_DNS'], $GLOBALS['CENTRAL_HTTP']);
+    @unlink(sys_get_temp_dir() . '/ei_central_fake.json');
+    unset($GLOBALS['CONFIG']['central']);
     $padrao = [];
     foreach (CONFIG_PADRAO as $k => $v) $padrao[$k] = $v;
     cfg_salvar($padrao);
