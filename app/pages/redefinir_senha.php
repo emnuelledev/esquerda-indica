@@ -19,6 +19,7 @@ if (is_post()) {
     }
     q('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [password_hash($senha, PASSWORD_DEFAULT), $reg['usuario_id']]);
     q('UPDATE senha_tokens SET usado = 1 WHERE usuario_id = ?', [$reg['usuario_id']]);
+    encerrar_sessoes((int)$reg['usuario_id'], false); // quem estava logado em outro aparelho precisa entrar de novo
     limpar_falhas_login($reg['email']);
     historico((int)$reg['usuario_id'], label_usuario($reg), 'senha', 'Criou nova senha pelo link do e-mail', null, 'usuario');
     flash('sucesso', 'Senha alterada. Entre com a nova senha.');

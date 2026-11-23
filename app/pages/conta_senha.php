@@ -12,9 +12,9 @@ if (is_post()) {
         redirect('conta/senha');
     }
     q('UPDATE usuarios SET senha_hash = ? WHERE id = ?', [password_hash($nova, PASSWORD_DEFAULT), $eu['id']]);
-    session_regenerate_id(true);
+    encerrar_sessoes((int)$eu['id']); // derruba os outros aparelhos e mantém este
     historico((int)$eu['id'], label_usuario($eu), 'senha', 'Alterou a própria senha');
-    flash('sucesso', 'Senha alterada.');
+    flash('sucesso', 'Senha alterada. Sua conta foi desconectada dos outros aparelhos.');
     redirect($eu['papel'] === 'admin' ? 'admin' : 'conta');
 }
 

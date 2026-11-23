@@ -40,6 +40,7 @@
 <section class="secao">
   <nav class="menu">
     <a class="menu-item" href="<?= e(url('conta/senha')) ?>"><?= icon('chave') ?><span>Alterar minha senha</span><?= icon('seta') ?></a>
+    <form method="post" action="<?= e(url('conta/sessoes')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair dos outros aparelhos</span><?= icon('seta') ?></button></form>
     <form method="post" action="<?= e(url('sair')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair</span></button></form>
   </nav>
 </section>
