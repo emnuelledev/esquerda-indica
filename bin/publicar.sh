@@ -39,10 +39,11 @@ command -v rsync >/dev/null || PRECISA+=(rsync)
 # Os pacotes genéricos (php-fpm, php-mysql...) seguem a versão de PHP da distribuição,
 # então o mesmo script serve para o Ubuntu 24.04, o 26.04 e os próximos.
 if ! command -v php >/dev/null || ! ls /usr/sbin/php-fpm* >/dev/null 2>&1; then
-  PRECISA+=(php-fpm php-cli php-mysql php-gd php-mbstring)
+  PRECISA+=(php-fpm php-cli php-mysql php-gd php-mbstring php-curl php-xml)
 else
   PHPV="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
-  for ext in mysql gd mbstring; do
+  # curl e xml: coleta e leitura dos feeds da Central Política
+  for ext in mysql gd mbstring curl xml; do
     php -m 2>/dev/null | grep -qi "^${ext/mysql/pdo_mysql}$" || PRECISA+=("php${PHPV}-${ext}")
   done
 fi
@@ -136,8 +137,11 @@ cat > /etc/cron.d/esquerda-indica <<CRON
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 30 3 * * * root php $PASTA/bin/limpeza.php >> /var/log/esquerda-indica-limpeza.log 2>&1
+*/15 * * * * www-data php $PASTA/bin/central.php coletar >> /var/log/esquerda-indica-central.log 2>&1
+10 4 * * * www-data php $PASTA/bin/central.php sincronizar-votacoes >> /var/log/esquerda-indica-central.log 2>&1
 CRON
 chmod 644 /etc/cron.d/esquerda-indica
+touch /var/log/esquerda-indica-central.log && chown www-data:www-data /var/log/esquerda-indica-central.log
 ok "limpeza diária agendada"
 
 chown -R root:www-data "$PASTA"
