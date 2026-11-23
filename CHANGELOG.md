@@ -164,3 +164,12 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - Etiquetas longas quebram linha nos cartões da Comunidade em telas estreitas.
 - Cartões de pedidos no painel quebram linhas longas em vez de vazar da tela no celular.
 - `processar_foto()` passa a usar as funções comuns `imagem_abrir()` e `imagem_gravar()`, sem mudar o resultado.
+
+### Segurança (auditoria preliminar de 03/11/2026)
+- **Confirmação de e-mail no cadastro.** Conta nova fica aguardando confirmação: não entra e não aparece nas buscas até clicar no link enviado (vale 48 horas). Dá para pedir um novo link. A administração pode confirmar à mão e desligar a exigência em Configurações, se o envio de e-mails do servidor não estiver funcionando. Contas que já existiam contam como confirmadas.
+- **Cadastro sem revelar quem faz parte da rede.** Com a confirmação ligada, a resposta é a mesma para e-mail novo e para e-mail já cadastrado. Quem já tem conta recebe um aviso por e-mail.
+- **TLS obrigatório no SMTP.** Se o STARTTLS não for estabelecido, o envio é cancelado antes do login. O certificado do servidor é conferido, e login sem criptografia só é aceito com servidor na própria máquina.
+- **Sessões.** Pedem login de novo depois de 14 dias sem uso (configurável). Trocar ou recuperar a senha, ou a administração definir uma nova, desconecta os outros aparelhos. Novo botão "Sair dos outros aparelhos" em Minha conta e no painel.
+- **Limites de requisição** para cadastro, pedido de novo link de confirmação, recuperação de senha e envios na Comunidade, guardados só como hash. Pedir link de senha deixou de contar como tentativa de login, o que podia bloquear a entrada da pessoa.
+- **Retenção de dados.** Limpeza diária (`bin/limpeza.php`, agendada pelo `publicar.sh`): depois de 180 dias (configurável), contas excluídas têm a foto apagada e os dados pessoais retirados do histórico. Cadastros não confirmados em 7 dias são removidos, e links e registros vencidos são apagados. A política de privacidade mostra o prazo.
+- **Análise de segurança no GitHub:** busca de senhas e chaves em todo o histórico (gitleaks) e de padrões inseguros em PHP (Semgrep). Guia para proteger a branch `main` no `CONTRIBUTING.md`.

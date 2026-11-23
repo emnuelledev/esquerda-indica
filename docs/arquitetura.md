@@ -155,7 +155,11 @@ Requisições feitas pelo JavaScript mandam o token no cabeçalho `X-CSRF-Token`
 - `exigir_admin()` responde **404** para quem não é administrador, em vez de 403, para não revelar que a página existe.
 - No login e na troca de senha o id da sessão é trocado (`session_regenerate_id`), o que evita roubo de sessão.
 - `login_bloqueado()` limita a 6 erros em 15 minutos, por IP e por e-mail (tabela `tentativas_login`).
-- O cookie é `HttpOnly`, `SameSite=Lax` e `Secure` quando o site está em HTTPS, e dura 30 dias.
+- O cookie é `HttpOnly`, `SameSite=Lax` e `Secure` quando o site está em HTTPS, e dura 30 dias. Sem uso por `sessao_inatividade_dias` (padrão 14), a sessão acaba antes.
+- A sessão guarda a `sessao_versao` da conta. `encerrar_sessoes($uid)` aumenta esse número e desconecta os outros aparelhos: é chamada ao trocar ou recuperar a senha, quando a administração define uma senha e no botão "Sair dos outros aparelhos".
+- Com `cadastro_confirmar_email` ligado, a conta nasce com status `pendente`, não entra e não aparece nas buscas até confirmar o e-mail (`/confirmar-email?t=...`). A tela depois do cadastro é a mesma para e-mail novo e para e-mail já cadastrado, para não revelar quem faz parte da rede.
+- `limite_consumir($acao, $chave, $max, $minutos)` limita requisições por ação (cadastro, novo link, recuperação de senha, envios na Comunidade). A chave (IP, e-mail ou conta) fica só como hash na tabela `limites_taxa`.
+- `bin/limpeza.php` roda todo dia (agendado pelo `publicar.sh`) e aplica o prazo de retenção descrito em `app/lib/retencao.php`.
 
 ## 6. Banco de dados
 
