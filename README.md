@@ -88,6 +88,11 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
 - Eventos com data, horário e fuso, presenciais, online ou híbridos, com link externo de inscrição. Eventos encerrados ficam como histórico.
 - Quem cadastrou e os representantes de cada organização nunca aparecem em público. Detalhes em [docs/comunidade.md](docs/comunidade.md).
 
+**Central Política**
+- Notícias de agências públicas (Agência Brasil, Câmara e Senado), sempre com link para o original e só depois de revisadas pela curadoria.
+- Busca de projetos de lei nas duas Casas, com autoria, tramitação e situação informada pelas APIs oficiais.
+- Votações do Plenário com resultado e votos nominais, quando existem. Detalhes em [docs/central-politica.md](docs/central-politica.md).
+
 **Tela inicial**
 - Contador de profissionais ativos na rede.
 - Destaque para quem acabou de entrar, vagas abertas, serviços mais presentes na rede e profissionais da sua cidade.
@@ -236,6 +241,7 @@ Encontrou uma falha? Veja como avisar com segurança em [SECURITY.md](SECURITY.m
 | [docs/instalacao.md](docs/instalacao.md) | Publicar num servidor, com o script ou passo a passo |
 | [docs/arquitetura.md](docs/arquitetura.md) | Entender o código e fazer mudanças com segurança |
 | [docs/comunidade.md](docs/comunidade.md) | Módulo Comunidade: fluxo de publicação, permissões, privacidade e critérios de aceitação |
+| [docs/central-politica.md](docs/central-politica.md) | Central Política: fontes, verificação, curadoria, projetos e votações |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Convenções do projeto e como propor mudanças |
 | [CHANGELOG.md](CHANGELOG.md) | Tudo o que mudou, versão a versão |
 | [ROADMAP.md](ROADMAP.md) | O que está planejado para as próximas versões |

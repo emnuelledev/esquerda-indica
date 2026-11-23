@@ -173,3 +173,23 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - **Limites de requisição** para cadastro, pedido de novo link de confirmação, recuperação de senha e envios na Comunidade, guardados só como hash. Pedir link de senha deixou de contar como tentativa de login, o que podia bloquear a entrada da pessoa.
 - **Retenção de dados.** Limpeza diária (`bin/limpeza.php`, agendada pelo `publicar.sh`): depois de 180 dias (configurável), contas excluídas têm a foto apagada e os dados pessoais retirados do histórico. Cadastros não confirmados em 7 dias são removidos, e links e registros vencidos são apagados. A política de privacidade mostra o prazo.
 - **Análise de segurança no GitHub:** busca de senhas e chaves em todo o histórico (gitleaks) e de padrões inseguros em PHP (Semgrep). Guia para proteger a branch `main` no `CONTRIBUTING.md`.
+
+## [Em desenvolvimento] 0.6.0: Central Política
+
+### Adicionado
+- Estrutura do banco para a Central Política (`0004_central_politica.sql`): fontes, categorias, notícias, afirmações, evidências, histórico editorial, cache das APIs oficiais, votações, registros de sincronização e permissões extras de conta. Nenhuma tabela existente foi alterada.
+- **Coleta de notícias** de feeds da Agência Brasil, Agência Câmara e Agência Senado (GDELT cadastrado e pausado), com frequência por fonte, normalização de URL, notícias repetidas ligadas à original, classificação por palavras-chave e pausa automática de fonte com falhas seguidas. Só guarda título, data, link e trecho curto.
+- **Verificação assistida**: afirmações verificáveis extraídas por regras, busca automática dos projetos citados nas bases da Câmara e do Senado, consulta opcional à Google Fact Check Tools API e Índice de Suficiência de Evidências interno (versão `v1-2026-11`, regra dos 80 pontos). Nada é publicado automaticamente, e o índice nunca aparece em público.
+- **Curadoria** em `/midia`, para a administração e para quem recebe a permissão de editor de mídia: fila, revisão com evidências, decisões com justificativa, correções com antes e depois, fontes, categorias e histórico.
+- **Projetos de lei e votações** em `/politica`: busca nas duas Casas, página do projeto com autoria, situação informada pela API e tramitação, e votações do Plenário sincronizadas todo dia, com votos nominais quando existem. Nada é inferido: campo ausente aparece como não informado.
+- Comando `bin/central.php` (coletar, triar, sincronizar votações e demonstração).
+- Guia do módulo em `docs/central-politica.md` e 30 testes com respostas fictícias, sem acesso à internet.
+
+### Alterado
+- Na barra de abas, a aba Comunidade abre um menu com Comunidade e Central Política. O cache do app instalado passa para `ei-v5`.
+- O `publicar.sh` instala `php-curl` e `php-xml` e agenda a coleta e a sincronização de votações.
+- A limpeza diária apaga notícias rejeitadas ou arquivadas depois do prazo de retenção, além de registros de coleta e cache antigos.
+
+### Segurança
+- Cliente HTTP próprio contra SSRF: só domínios permitidos, só IPs públicos, conexão fixada no IP conferido, redirecionamentos conferidos de novo e limites de tamanho e tempo.
+- XML lido sem entidades externas, e conteúdo externo sempre tratado como texto puro.

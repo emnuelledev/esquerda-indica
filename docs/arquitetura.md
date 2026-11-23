@@ -274,6 +274,10 @@ As páginas ficam em `app/pages/comunidade/` e as telas em `app/views/comunidade
 
 A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a versão que o público vê, e só muda na aprovação. Cada envio vira uma linha em `comunidade_revisoes`, que guarda também a decisão e a justificativa. Quem cadastrou (`cadastrado_por`) e os representantes (`organizacao_membros`) nunca aparecem em telas públicas.
 
+### Central Política
+
+A Central Política tem três arquivos: `app/lib/central_coleta.php` (cliente HTTP seguro e leitura dos feeds), `app/lib/central_legis.php` (APIs da Câmara e do Senado, com cache) e `app/lib/central.php` (permissões, estados editoriais, triagem e índice). As páginas ficam em `app/pages/politica/` (público) e `app/pages/midia/` (curadoria), e toda chamada externa passa por `central_http_get()`, que só aceita domínios permitidos e IPs públicos. A permissão de editor de mídia fica em `usuario_permissoes`, sem mudar o papel da conta: `pode_editar_midia($u)` responde se a pessoa entra na curadoria. Detalhes, fluxo e critérios em [central-politica.md](central-politica.md).
+
 ### Testes
 
 `php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`. Para testar pelo navegador, `http()`, `logar()` e `csrf()` sobem o app num servidor embutido do PHP (`tests/servidor.php`) ligado ao mesmo banco de teste.
