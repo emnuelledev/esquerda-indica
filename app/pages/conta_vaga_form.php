@@ -43,6 +43,8 @@ if (is_post()) {
         }
         $validade = max(1, (int)cfg('vagas_validade_dias'));
         $cols = array_keys($d);
+        // Colunas vêm das chaves fixas de validar_vaga(); todos os valores vão por parâmetro
+        // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
         q('INSERT INTO vagas (usuario_id, ' . implode(', ', $cols) . ', publicada_em, expira_em) VALUES (?, ' . implode(', ', array_fill(0, count($cols), '?')) . ', NOW(), NOW() + INTERVAL ? DAY)',
             [$eu['id'], ...array_values($d), $validade]);
         $id = (int)db()->lastInsertId();

@@ -73,6 +73,18 @@ O projeto segue o [versionamento semântico](https://semver.org/lang/pt-BR/):
 - **menor** (0.**5**.0): funcionalidade nova, compatível com o que existe;
 - **maior** (**1**.0.0): mudança que exige ação de quem administra o app.
 
+## Proteção da branch main
+
+Só quem administra o repositório no GitHub consegue ligar estas regras. Recomendação da auditoria de segurança de 03/11/2026:
+
+1. Abra **Settings > Branches** (ou **Rules > Rulesets**) e crie uma regra para `main`.
+2. Exija pull request antes do merge, com pelo menos 1 aprovação, e descarte aprovações quando chegarem commits novos.
+3. Exija que as verificações passem antes do merge: **Sintaxe PHP** (as três versões), **Testes automatizados** (MySQL e MariaDB), **Análise de segurança** e **Script de publicação**.
+4. Bloqueie push direto e push forçado na `main`, e não permita apagar a branch.
+5. Em **Settings > Code security**, ligue os alertas de segredos (secret scanning), se a conta permitir.
+
+A **Análise de segurança** procura senhas e chaves esquecidas em todo o histórico (gitleaks) e padrões inseguros em PHP (Semgrep). Se ela acusar um falso positivo, explique o motivo num comentário e marque a linha com `// nosemgrep: <regra>`, como em `app/pages/conta_vaga_form.php`.
+
 ## Checklist do pull request
 
 - [ ] A mudança tem um objetivo claro e está descrita no pull request

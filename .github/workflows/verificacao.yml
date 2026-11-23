@@ -60,6 +60,24 @@ jobs:
       - name: php bin/testes.php
         run: php bin/testes.php
 
+  seguranca:
+    name: Análise de segurança
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Segredos no código e no histórico (gitleaks)
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*'
+          zricethezav/gitleaks:v8.18.4 detect --source /repo --no-banner --redact
+      - name: Padrões inseguros em PHP (Semgrep)
+        run: >-
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.86.0
+          semgrep scan --config p/php --config p/secrets --metrics=off
+          --exclude tests --exclude bin/testes.php --error
+
   script:
     name: Script de publicação
     runs-on: ubuntu-latest
