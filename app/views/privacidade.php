@@ -33,6 +33,8 @@
 
   <h2>Exclusão e guarda de registros</h2>
   <p>Ao excluir o cadastro, seu perfil sai do app imediatamente e deixa de aparecer nas buscas. Um registro do cadastro e das alterações fica guardado somente para a administração, para fins de segurança, prevenção de fraudes e cumprimento de obrigações legais. Esse registro não é exibido a outros membros.</p>
+  <p>Esse registro fica guardado por <?= (int)cfg('retencao_excluidos_dias') ?> dias. Depois desse prazo, a foto é apagada e os dados pessoais (nome, contatos, perfil e endereço de acesso) são retirados do registro. Fica apenas a informação de que uma conta foi excluída e quando.</p>
+  <p>Cadastros que não confirmam o e-mail em 7 dias são apagados por completo.</p>
 
   <h2>Contato</h2>
   <p>Dúvidas ou pedidos sobre seus dados: <a class="link" href="mailto:<?= e(config('email_contato')) ?>"><?= e(config('email_contato')) ?></a>.</p>

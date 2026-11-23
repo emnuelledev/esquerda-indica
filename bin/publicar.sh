@@ -131,6 +131,15 @@ else
   php "$PASTA/bin/migrar.php"
 fi
 
+# Limpeza diária: cadastros não confirmados, prazo de retenção de contas excluídas e registros vencidos
+cat > /etc/cron.d/esquerda-indica <<CRON
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * root php $PASTA/bin/limpeza.php >> /var/log/esquerda-indica-limpeza.log 2>&1
+CRON
+chmod 644 /etc/cron.d/esquerda-indica
+ok "limpeza diária agendada"
+
 chown -R root:www-data "$PASTA"
 chmod -R g-w "$PASTA"
 chown -R www-data:www-data "$PASTA/public/uploads" "$PASTA/storage"

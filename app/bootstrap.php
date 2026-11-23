@@ -41,6 +41,7 @@ require APP_DIR . '/lib/mail.php';
 require APP_DIR . '/lib/migracoes.php';
 require APP_DIR . '/lib/regras.php';
 require APP_DIR . '/lib/comunidade.php';
+require APP_DIR . '/lib/retencao.php';
 
 if (PHP_SAPI !== 'cli') {
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
