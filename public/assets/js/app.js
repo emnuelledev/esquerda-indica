@@ -504,6 +504,31 @@
     });
   });
 
+  /* ========== Menu da aba Comunidade (Comunidade e Central Política) ========== */
+  $$('[data-menu-abas]').forEach(function (aba) {
+    var menu = document.getElementById(aba.getAttribute('data-menu-abas'));
+    if (!menu) return;
+    function fechar(devolverFoco) {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      aba.setAttribute('aria-expanded', 'false');
+      if (devolverFoco) aba.focus();
+    }
+    aba.addEventListener('click', function (e) {
+      e.preventDefault();
+      var abrir = menu.hidden;
+      menu.hidden = !abrir;
+      aba.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      if (abrir) { var p = $('a', menu); if (p) p.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !menu.contains(e.target) && !aba.contains(e.target)) fechar(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') fechar(true);
+    });
+  });
+
   /* ========== App instalável ========== */
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register(BASE + '/sw.js').catch(function () {}); });

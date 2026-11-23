@@ -934,3 +934,43 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .solicitacao > * { min-width: 0; }
 .solicitacao .item-linha, .solicitacao .item-nome, .registro-titulo { overflow-wrap: anywhere; white-space: normal; text-overflow: clip; overflow: visible; }
 .com-cartao .etiqueta { white-space: normal; }
+
+/* ========== Menu da aba Comunidade ========== */
+
+.menu-abas {
+  position: fixed; z-index: 31; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--abas-altura) + var(--seguro-baixo) + 8px);
+  width: min(calc(100% - 24px), calc(var(--app-largura) - 24px));
+  display: grid; gap: 4px; padding: 8px;
+  background: var(--branco); border: 1px solid var(--linha); border-radius: var(--r-cartao);
+  box-shadow: var(--sombra-flutuante); animation: subir .18s ease-out;
+}
+.menu-abas a {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 14px; text-decoration: none; color: var(--preto);
+}
+.menu-abas a:hover, .menu-abas a:focus-visible { background: var(--nevoa); }
+.menu-abas a[aria-current="page"] { background: var(--vermelho-claro); }
+.menu-abas .ic { width: 26px; height: 26px; color: var(--vermelho); }
+.menu-abas strong { display: block; font-weight: 800; }
+.menu-abas small { display: block; color: var(--grafite); font-size: 13px; }
+
+/* ========== Central Política ========== */
+
+.cp-lista { display: block; }
+.cp-noticia { padding: 16px 0; border-bottom: 1px solid var(--linha); display: grid; gap: 6px; min-width: 0; }
+.cp-noticia:last-child { border-bottom: 0; }
+.cp-noticia-meta { font-size: 13px; color: var(--grafite); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cp-noticia-titulo { font-size: 18px; line-height: 1.25; font-weight: 800; font-variation-settings: "wdth" 80; overflow-wrap: anywhere; }
+.cp-noticia-titulo a { color: var(--preto); text-decoration: none; }
+.cp-noticia-titulo a:hover, .cp-noticia-titulo a:focus-visible { text-decoration: underline; }
+.cp-noticia-resumo { font-size: 15px; line-height: 1.45; color: var(--grafite); overflow-wrap: anywhere; }
+.cp-noticia-link .ic { width: 15px; height: 15px; vertical-align: -2px; }
+.cp-verificacao { background: var(--nevoa); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.cp-verificacao summary { cursor: pointer; font-weight: 700; }
+.cp-verificacao ul { margin: 8px 0 6px 18px; display: grid; gap: 4px; }
+.cp-votacao { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--linha); text-decoration: none; color: var(--preto); min-width: 0; }
+.cp-votacao:last-child { border-bottom: 0; }
+.cp-votacao-desc { font-size: 15px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.cp-tabela { overflow-x: auto; }
+.cp-tabela .tabela-dif th { width: auto; }

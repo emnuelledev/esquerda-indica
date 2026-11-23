@@ -1,5 +1,5 @@
 // Service worker: guarda os arquivos visuais para o app abrir rápido e mostra aviso quando estiver sem internet.
-const VERSAO = 'ei-v4';
+const VERSAO = 'ei-v5';
 const ARQUIVOS = ['offline', 'assets/css/app.css', 'assets/js/app.js', 'assets/img/icone-96.png', 'assets/img/icone-192.png'];
 
 self.addEventListener('install', (e) => {

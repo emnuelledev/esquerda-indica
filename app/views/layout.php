@@ -62,8 +62,14 @@ $pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FR
     <?php if (cfg('vagas_ativas') === '1'): ?>
       <a href="<?= e(url('vagas')) ?>" class="aba<?= $aba === 'vagas' ? ' ativa' : '' ?>"<?= $aba === 'vagas' ? ' aria-current="page"' : '' ?>><?= icon('vaga') ?><span>Vagas</span></a>
     <?php endif; ?>
-    <?php if (comunidade_ativa()): ?>
+    <?php $temCom = comunidade_ativa(); $temPol = central_ativa(); $abaComum = in_array($aba, ['comunidade', 'politica'], true); ?>
+    <?php if ($temCom && $temPol): ?>
+      <a href="<?= e(url('comunidade')) ?>" class="aba<?= $abaComum ? ' ativa' : '' ?>"<?= $abaComum ? ' aria-current="page"' : '' ?>
+        data-menu-abas="menu-comunidade" aria-haspopup="true" aria-expanded="false" aria-controls="menu-comunidade"><?= icon('comunidade') ?><span>Comunidade</span></a>
+    <?php elseif ($temCom): ?>
       <a href="<?= e(url('comunidade')) ?>" class="aba<?= $aba === 'comunidade' ? ' ativa' : '' ?>"<?= $aba === 'comunidade' ? ' aria-current="page"' : '' ?>><?= icon('comunidade') ?><span>Comunidade</span></a>
+    <?php elseif ($temPol): ?>
+      <a href="<?= e(url('politica')) ?>" class="aba<?= $aba === 'politica' ? ' ativa' : '' ?>"<?= $aba === 'politica' ? ' aria-current="page"' : '' ?>><?= icon('globo') ?><span>Política</span></a>
     <?php endif; ?>
     <?php if ($u['papel'] === 'admin'): ?>
       <a href="<?= e(url('admin')) ?>" class="aba<?= $aba === 'admin' ? ' ativa' : '' ?>"<?= $aba === 'admin' ? ' aria-current="page"' : '' ?>><?= icon('admin') ?><span>Admin</span><?php if ($pendentesAdmin): ?><b class="aba-badge"><?= $pendentesAdmin ?></b><?php endif; ?></a>
@@ -71,6 +77,12 @@ $pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FR
       <a href="<?= e(url('conta')) ?>" class="aba<?= $aba === 'conta' ? ' ativa' : '' ?>"<?= $aba === 'conta' ? ' aria-current="page"' : '' ?>><?= icon('conta') ?><span>Minha conta</span></a>
     <?php endif; ?>
   </nav>
+  <?php if ($temCom && $temPol): ?>
+  <div class="menu-abas" id="menu-comunidade" hidden>
+    <a href="<?= e(url('comunidade')) ?>"<?= $aba === 'comunidade' ? ' aria-current="page"' : '' ?>><?= icon('comunidade') ?><span><strong>Comunidade</strong><small>Iniciativas, organizações e eventos</small></span></a>
+    <a href="<?= e(url('politica')) ?>"<?= $aba === 'politica' ? ' aria-current="page"' : '' ?>><?= icon('globo') ?><span><strong>Central Política</strong><small>Notícias, projetos de lei e votações</small></span></a>
+  </div>
+  <?php endif; ?>
   <?php endif; ?>
 </div>
 
