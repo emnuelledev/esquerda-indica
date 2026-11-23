@@ -79,7 +79,8 @@ function testes_recriar_banco(): void
 function testes_limpar(): void
 {
     db()->exec('SET FOREIGN_KEY_CHECKS = 0');
-    foreach (['comunidade_revisoes', 'organizacao_membros', 'eventos', 'iniciativas', 'organizacoes', 'historico', 'vagas', 'solicitacoes', 'usuarios'] as $t) {
+    foreach (['comunidade_revisoes', 'organizacao_membros', 'eventos', 'iniciativas', 'organizacoes', 'historico', 'vagas', 'solicitacoes',
+        'email_tokens', 'senha_tokens', 'tentativas_login', 'limites_taxa', 'usuarios'] as $t) {
         db()->exec("DELETE FROM $t");
     }
     db()->exec('SET FOREIGN_KEY_CHECKS = 1');
