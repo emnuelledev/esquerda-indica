@@ -4,12 +4,14 @@ if (usuario_atual()) redirect('conta/senha');
 $enviado = false;
 if (is_post()) {
     $email = mb_strtolower(trim((string)input('email')));
-    if (login_bloqueado($email)) {
-        flash('erro', 'Muitas tentativas. Aguarde alguns minutos.');
+    // Limite próprio, separado do login: pedir link de senha não deve bloquear a entrada de ninguém
+    if (!limite_consumir('esqueci_senha_ip', ip(), 10, 60)) {
+        flash('erro', 'Muitos pedidos a partir desta conexão. Tente de novo em uma hora.');
         redirect('esqueci-senha');
     }
-    registrar_falha_login($email); // conta como tentativa para evitar abuso
-    $u = filter_var($email, FILTER_VALIDATE_EMAIL) ? one("SELECT * FROM usuarios WHERE email = ? AND status = 'ativo'", [$email]) : null;
+    // Por e-mail, o excesso é ignorado em silêncio: a resposta continua a mesma
+    $dentroDoLimite = limite_consumir('esqueci_senha', $email, 3, 60);
+    $u = $dentroDoLimite && filter_var($email, FILTER_VALIDATE_EMAIL) ? one("SELECT * FROM usuarios WHERE email = ? AND status = 'ativo'", [$email]) : null;
     if ($u) {
         $token = bin2hex(random_bytes(32));
         q('UPDATE senha_tokens SET usado = 1 WHERE usuario_id = ?', [$u['id']]);

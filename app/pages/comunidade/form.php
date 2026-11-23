@@ -23,6 +23,11 @@ $aberta = $item ? comunidade_revisao_aberta($tipo, (int)$item['id']) : null;
 $volta = comunidade_caminho_edicao($tipo, $item ? (int)$item['id'] : null);
 
 if (is_post()) {
+    if (!limite_consumir('comunidade_envio', (string)$eu['id'], 30, 60)) {
+        guardar_form($_POST, []);
+        flash('erro', 'Você enviou muitas publicações na última hora. Tente de novo mais tarde.');
+        redirect($volta);
+    }
     $in = $_POST;
     $in['imagem'] = $atual['imagem'] ?? null;
     [$img, $erroImg] = processar_imagem_comunidade($_FILES['imagem'] ?? null);
