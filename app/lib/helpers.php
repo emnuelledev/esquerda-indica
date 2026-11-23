@@ -362,6 +362,8 @@ const ACOES_HISTORICO = [
     'plano'             => 'Plano',
     'config'            => 'Configurações',
     'edicao_liberada'   => 'Edição liberada',
+    'sessoes'           => 'Sessões encerradas',
+    'retencao'          => 'Limpeza de dados',
     'comunidade'        => 'Comunidade',
     'comunidade_moderacao' => 'Comunidade moderada',
 ];

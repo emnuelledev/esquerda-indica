@@ -20,6 +20,10 @@ const CONFIG_PADRAO = [
     'comunidade_moderacao_iniciativa'  => 'previa',
     'comunidade_moderacao_organizacao' => 'previa',
     'comunidade_moderacao_evento'      => 'previa',
+    // Segurança e privacidade (auditoria de 03/11/2026)
+    'cadastro_confirmar_email' => '1',   // conta nova só entra depois de confirmar o e-mail
+    'sessao_inatividade_dias'  => '14',  // sessão parada por mais que isso pede login de novo
+    'retencao_excluidos_dias'  => '180', // depois disso, os dados de contas excluídas são anonimizados
 ];
 
 /** Cache das configurações, compartilhado por cfg() e cfg_salvar(). */
