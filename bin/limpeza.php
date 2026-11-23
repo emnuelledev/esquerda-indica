@@ -13,4 +13,5 @@ echo date('Y-m-d H:i:s') . ' limpeza: '
     . $r['fotos_apagadas'] . ' foto(s) apagada(s), '
     . $r['pendentes_removidos'] . ' cadastro(s) não confirmado(s) removido(s), '
     . $r['registros_vencidos'] . ' registro(s) vencido(s), '
-    . $r['imagens_comunidade'] . " imagem(ns) da Comunidade.\n";
+    . $r['imagens_comunidade'] . ' imagem(ns) da Comunidade, '
+    . $r['central'] . " registro(s) da Central Política.\n";

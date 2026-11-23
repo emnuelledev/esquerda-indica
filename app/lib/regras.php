@@ -24,6 +24,10 @@ const CONFIG_PADRAO = [
     'cadastro_confirmar_email' => '1',   // conta nova só entra depois de confirmar o e-mail
     'sessao_inatividade_dias'  => '14',  // sessão parada por mais que isso pede login de novo
     'retencao_excluidos_dias'  => '180', // depois disso, os dados de contas excluídas são anonimizados
+    // Central Política
+    'central_ativa'            => '1',
+    'central_publica'          => '1',
+    'central_retencao_dias'    => '365', // notícias rejeitadas ou arquivadas e registros de coleta
 ];
 
 /** Cache das configurações, compartilhado por cfg() e cfg_salvar(). */

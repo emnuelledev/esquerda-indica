@@ -8,6 +8,8 @@
  * 2. Cadastros que não confirmaram o e-mail em 7 dias: são removidos, com a foto.
  * 3. Links de senha e de confirmação vencidos, tentativas de login e limites de requisição antigos.
  * 4. Imagens da Comunidade em storage/comunidade que não estão em nenhum envio em aberto e passaram do prazo.
+ * 5. Central Política: notícias rejeitadas ou arquivadas depois de central_retencao_dias, registros de coleta
+ *    de mais de 90 dias, cache vencido e histórico editorial com mais do dobro do prazo.
  */
 
 const RETENCAO_ROTULO_ANONIMO = 'Conta excluída (dados anonimizados)';
@@ -64,6 +66,20 @@ function limpeza_retencao(?int $dias = null): array
             if (isset($emUso[basename($arq)])) continue;
             if (filemtime($arq) < $limite && @unlink($arq)) $r['imagens_comunidade']++;
         }
+    }
+
+    // 5. Central Política: notícias rejeitadas ou arquivadas, registros de coleta e cache vencido
+    $r['central'] = 0;
+    try {
+        $diasCentral = max(30, (int)cfg('central_retencao_dias'));
+        $r['central'] += q("DELETE FROM cp_noticias WHERE status IN ('rejeitada','arquivada')
+            AND COALESCE(atualizado_em, coletado_em) < NOW() - INTERVAL ? DAY", [$diasCentral])->rowCount();
+        $r['central'] += q('DELETE FROM cp_sincronizacoes WHERE inicio < NOW() - INTERVAL 90 DAY')->rowCount();
+        $r['central'] += q('DELETE FROM cp_api_cache WHERE expira_em < NOW() - INTERVAL 7 DAY')->rowCount();
+        // Histórico editorial fica o dobro do prazo, para auditoria das decisões
+        $r['central'] += q('DELETE FROM cp_decisoes WHERE criado_em < NOW() - INTERVAL ? DAY', [$diasCentral * 2])->rowCount();
+    } catch (Throwable $e) {
+        // Banco ainda sem a Central Política
     }
 
     if (array_sum($r) > 0) {

@@ -36,6 +36,10 @@ return [
     // true apenas em desenvolvimento: mostra erros na tela
     'debug' => false,
 
+    // Central Política (opcional). Chave gratuita da Google Fact Check Tools API, criada no Google Cloud Console.
+    // Sem chave, a busca de checagens fica desligada e o resto da Central funciona normalmente. Nunca publique a chave.
+    // 'central' => ['factcheck_chave' => ''],
+
     // Só para desenvolvimento: banco usado por "php bin/testes.php". O nome precisa terminar em _teste,
     // porque as tabelas dele são apagadas e recriadas a cada execução. Nunca aponte para o banco real.
     // 'db_teste' => ['host' => '127.0.0.1', 'port' => 3306, 'name' => 'esquerda_indica_teste', 'user' => 'root', 'pass' => ''],

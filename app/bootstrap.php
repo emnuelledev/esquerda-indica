@@ -42,6 +42,9 @@ require APP_DIR . '/lib/migracoes.php';
 require APP_DIR . '/lib/regras.php';
 require APP_DIR . '/lib/comunidade.php';
 require APP_DIR . '/lib/retencao.php';
+require APP_DIR . '/lib/central_coleta.php';
+require APP_DIR . '/lib/central_legis.php';
+require APP_DIR . '/lib/central.php';
 
 if (PHP_SAPI !== 'cli') {
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

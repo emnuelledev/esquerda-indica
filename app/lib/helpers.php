@@ -364,6 +364,7 @@ const ACOES_HISTORICO = [
     'edicao_liberada'   => 'Edição liberada',
     'sessoes'           => 'Sessões encerradas',
     'retencao'          => 'Limpeza de dados',
+    'permissao'         => 'Permissões',
     'comunidade'        => 'Comunidade',
     'comunidade_moderacao' => 'Comunidade moderada',
 ];
