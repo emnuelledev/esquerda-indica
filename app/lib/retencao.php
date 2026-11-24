@@ -10,6 +10,7 @@
  * 4. Imagens da Comunidade em storage/comunidade que não estão em nenhum envio em aberto e passaram do prazo.
  * 5. Central Política: notícias rejeitadas ou arquivadas depois de central_retencao_dias, registros de coleta
  *    de mais de 90 dias, cache vencido e histórico editorial com mais do dobro do prazo.
+ * 6. Avisos lidos há mais de 90 dias e qualquer aviso com mais de um ano.
  */
 
 const RETENCAO_ROTULO_ANONIMO = 'Conta excluída (dados anonimizados)';
@@ -80,6 +81,15 @@ function limpeza_retencao(?int $dias = null): array
         $r['central'] += q('DELETE FROM cp_decisoes WHERE criado_em < NOW() - INTERVAL ? DAY', [$diasCentral * 2])->rowCount();
     } catch (Throwable $e) {
         // Banco ainda sem a Central Política
+    }
+
+    // 6. Avisos: lidos há mais de 90 dias, e qualquer aviso com mais de um ano
+    $r['avisos'] = 0;
+    try {
+        $r['avisos'] += q('DELETE FROM avisos WHERE (lido_em IS NOT NULL AND lido_em < NOW() - INTERVAL 90 DAY)
+            OR criado_em < NOW() - INTERVAL 365 DAY')->rowCount();
+    } catch (Throwable $e) {
+        // Banco ainda sem os avisos
     }
 
     if (array_sum($r) > 0) {
