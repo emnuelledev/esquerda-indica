@@ -193,3 +193,14 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 ### Segurança
 - Cliente HTTP próprio contra SSRF: só domínios permitidos, só IPs públicos, conexão fixada no IP conferido, redirecionamentos conferidos de novo e limites de tamanho e tempo.
 - XML lido sem entidades externas, e conteúdo externo sempre tratado como texto puro.
+
+## [Em desenvolvimento] 0.7.0: avisos e atalhos
+
+### Adicionado
+- **Sino de avisos** ao lado da foto do perfil, com o número do que é novo, e a página `/avisos`. Avisa quando uma publicação da Comunidade é aprovada, recusada, arquivada pela equipe ou volta ao ar, quando uma representação é decidida e quando um pedido de alteração do perfil é respondido. Também mostra as notícias novas da Central Política e, para a equipe, o que chegou na moderação, nos pedidos e na curadoria. Abrir a página marca tudo como visto.
+- **Atalhos na tela inicial** para a Comunidade e a Central Política, logo abaixo da busca, com o número de notícias novas. Cada atalho só aparece com o módulo ligado.
+- Migração `0005_avisos.sql`, só com tabelas novas. Os avisos saem junto com a conta.
+
+### Alterado
+- A limpeza diária apaga avisos lidos há mais de 90 dias e qualquer aviso com mais de um ano.
+- O cache do app instalado passa para `ei-v6`.

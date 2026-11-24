@@ -93,7 +93,11 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
 - Busca de projetos de lei nas duas Casas, com autoria, tramitação e situação informada pelas APIs oficiais.
 - Votações do Plenário com resultado e votos nominais, quando existem. Detalhes em [docs/central-politica.md](docs/central-politica.md).
 
+**Avisos**
+- Sino ao lado da foto do perfil: publicação aprovada ou recusada, representação decidida, pedido de alteração respondido e notícias novas da Central. Para a equipe, o que chegou nas filas de moderação e curadoria.
+
 **Tela inicial**
+- Atalhos para a Comunidade e a Central Política, com o número de notícias novas.
 - Contador de profissionais ativos na rede.
 - Destaque para quem acabou de entrar, vagas abertas, serviços mais presentes na rede e profissionais da sua cidade.
 

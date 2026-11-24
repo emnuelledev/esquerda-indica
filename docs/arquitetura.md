@@ -278,6 +278,10 @@ A regra central: a linha de `organizacoes`, `iniciativas` ou `eventos` é a vers
 
 A Central Política tem três arquivos: `app/lib/central_coleta.php` (cliente HTTP seguro e leitura dos feeds), `app/lib/central_legis.php` (APIs da Câmara e do Senado, com cache) e `app/lib/central.php` (permissões, estados editoriais, triagem e índice). As páginas ficam em `app/pages/politica/` (público) e `app/pages/midia/` (curadoria), e toda chamada externa passa por `central_http_get()`, que só aceita domínios permitidos e IPs públicos. A permissão de editor de mídia fica em `usuario_permissoes`, sem mudar o papel da conta: `pode_editar_midia($u)` responde se a pessoa entra na curadoria. Detalhes, fluxo e critérios em [central-politica.md](central-politica.md).
 
+### Avisos
+
+O sino do topo vem de `app/lib/avisos.php`. Avisos pessoais são gravados por `avisar($uid, $tipo, $texto, $link)` na hora da decisão (os tipos ficam em `AVISOS_TIPOS`, e o link é um caminho sem a base, passado para `url()` na tela). Notícias novas da Central e filas da equipe não são gravadas por pessoa: `avisos_resumo($u)` conta na hora o que chegou depois da última visita (`avisos_vistos`), olhando no máximo 7 dias para trás. Abrir `/avisos` chama `avisos_marcar_vistos()`. `avisar()` nunca interrompe a ação que o chamou: sem a migração, o aviso só não é gravado.
+
 ### Testes
 
 `php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`. Para testar pelo navegador, `http()`, `logar()` e `csrf()` sobem o app num servidor embutido do PHP (`tests/servidor.php`) ligado ao mesmo banco de teste.
