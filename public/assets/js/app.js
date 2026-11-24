@@ -456,6 +456,11 @@
       else toast(dados.url);
     });
   });
+  $$('form[data-confirmar]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      if (!window.confirm(f.getAttribute('data-confirmar'))) e.preventDefault();
+    });
+  });
   $$('[data-copiar]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copiar')).then(function () { toast('Copiado.'); });

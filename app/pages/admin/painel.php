@@ -25,5 +25,7 @@ render('admin/painel', [
     'vagasNoAr' => $vagasNoAr,
     'empresas' => $empresas,
     'comunidadePendentes' => $comunidadePendentes,
+    'recomendacoesPendentes' => recomendacoes_pendencias(),
+    'chamadasPendentes' => chamadas_pendencias(),
     'eu' => $eu,
 ]);

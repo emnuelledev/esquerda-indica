@@ -71,6 +71,9 @@
 <section class="secao">
   <nav class="menu">
     <a class="menu-item" href="<?= e(url('p/' . $p['id'])) ?>"><?= icon('olho') ?><span>Ver meu perfil público</span><?= icon('seta') ?></a>
+    <a class="menu-item" href="<?= e(url('conta/salvos')) ?>"><?= icon('salvar') ?><span>Salvos</span><?= icon('seta') ?></a>
+    <?php if (voluntariado_ativo()): ?><a class="menu-item" href="<?= e(url('conta/voluntariado')) ?>"><?= icon('maos') ?><span>Voluntariado: inscrições e chamadas</span><?= icon('seta') ?></a><?php endif; ?>
+    <a class="menu-item" href="<?= e(url('avisos/preferencias')) ?>"><?= icon('sino') ?><span>O que aparece no sino</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('conta/empresa')) ?>"><?= icon('predio') ?><span>Dados da empresa (CNPJ)</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('conta/senha')) ?>"><?= icon('chave') ?><span>Alterar senha</span><?= icon('seta') ?></a>
     <form method="post" action="<?= e(url('conta/sessoes')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair dos outros aparelhos</span><?= icon('seta') ?></button></form>

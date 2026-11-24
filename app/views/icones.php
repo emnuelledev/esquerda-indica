@@ -52,5 +52,11 @@
     <symbol id="i-ferramenta" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 1 5 5l-2 .5-7.9 7.9a2.1 2.1 0 0 1-3-3l7.9-7.9z"/><path d="M14.5 4a4.5 4.5 0 0 0 5.5 5.5"/></symbol>
     <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
     <symbol id="i-comunidade" viewBox="0 0 24 24"><circle cx="12" cy="7" r="2.6"/><circle cx="5.5" cy="10" r="2.1"/><circle cx="18.5" cy="10" r="2.1"/><path d="M7.6 19.5c.4-3.2 2.1-5.1 4.4-5.1s4 1.9 4.4 5.1"/><path d="M2.5 18.5c.3-2 1.3-3.3 2.9-3.6"/><path d="M21.5 18.5c-.3-2-1.3-3.3-2.9-3.6"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-salvar" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></symbol>
+    <symbol id="i-salvo" viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z" fill="currentColor"/></symbol>
+    <symbol id="i-recomendar" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z"/><path d="M12 8.3l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></symbol>
+    <symbol id="i-maos" viewBox="0 0 24 24"><path d="M3.5 13.5l3-2.5 4 3h3a1.5 1.5 0 0 1 0 3h-3"/><path d="M6.5 17.5l3 2h5.5l5.5-4.5a1.5 1.5 0 0 0-2-2.2l-3.5 2.7"/><path d="M12 9.5S8.5 7.4 8.5 5.4A1.9 1.9 0 0 1 12 4.3a1.9 1.9 0 0 1 3.5 1.1c0 2-3.5 4.1-3.5 4.1z"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M7 16v-5M12 16V6.5M17 16v-8"/></symbol>
   </defs>
 </svg>

@@ -17,7 +17,18 @@ foreach (['evento', 'iniciativa', 'organizacao'] as $tipo) {
     ];
 }
 
+$chamadasAbertas = 0;
+if (voluntariado_ativo()) {
+    try {
+        [$w, $p] = chamadas_where([]);
+        $chamadasAbertas = (int)val('SELECT COUNT(*) FROM (' . CHAMADA_SELECT . " WHERE $w) t", $p);
+    } catch (Throwable $e) {
+        $chamadasAbertas = 0;
+    }
+}
+
 render('comunidade/inicio', [
+    'chamadasAbertas' => $chamadasAbertas,
     'titulo' => 'Comunidade',
     'aba' => 'comunidade',
     'u' => $u,

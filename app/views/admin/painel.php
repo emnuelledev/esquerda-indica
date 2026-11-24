@@ -24,7 +24,10 @@
     <a class="menu-item" href="<?= e(url('admin/historico')) ?>"><?= icon('historico') ?><span>Histórico de atualizações</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/vagas')) ?>"><?= icon('vaga') ?><span>Vagas de emprego</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/comunidade')) ?>"><?= icon('comunidade') ?><span>Moderação da Comunidade<?php if ($comunidadePendentes): ?> <b class="etiqueta etiqueta-vermelha"><?= $comunidadePendentes ?></b><?php endif; ?></span><?= icon('seta') ?></a>
+    <?php if (recomendacoes_ativas() || $recomendacoesPendentes): ?><a class="menu-item" href="<?= e(url('admin/recomendacoes')) ?>"><?= icon('recomendar') ?><span>Recomendações<?php if ($recomendacoesPendentes): ?> <b class="etiqueta etiqueta-vermelha"><?= $recomendacoesPendentes ?></b><?php endif; ?></span><?= icon('seta') ?></a><?php endif; ?>
+    <?php if (voluntariado_ativo()): ?><a class="menu-item" href="<?= e(url('admin/voluntariado')) ?>"><?= icon('maos') ?><span>Mutirões e voluntariado<?php if ($chamadasPendentes): ?> <b class="etiqueta etiqueta-vermelha"><?= $chamadasPendentes ?></b><?php endif; ?></span><?= icon('seta') ?></a><?php endif; ?>
     <a class="menu-item" href="<?= e(url('midia')) ?>"><?= icon('globo') ?><span>Curadoria da Central Política</span><?= icon('seta') ?></a>
+    <a class="menu-item" href="<?= e(url('admin/numeros')) ?>"><?= icon('grafico') ?><span>Números da rede</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/servicos')) ?>"><?= icon('etiqueta') ?><span>Tipos de serviço</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/planos')) ?>"><?= icon('plano') ?><span>Planos</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('admin/configuracoes')) ?>"><?= icon('ajustes') ?><span>Configurações</span><?= icon('seta') ?></a>
@@ -40,6 +43,8 @@
 
 <section class="secao">
   <nav class="menu">
+    <a class="menu-item" href="<?= e(url('conta/salvos')) ?>"><?= icon('salvar') ?><span>Salvos</span><?= icon('seta') ?></a>
+    <a class="menu-item" href="<?= e(url('avisos/preferencias')) ?>"><?= icon('sino') ?><span>O que aparece no sino</span><?= icon('seta') ?></a>
     <a class="menu-item" href="<?= e(url('conta/senha')) ?>"><?= icon('chave') ?><span>Alterar minha senha</span><?= icon('seta') ?></a>
     <form method="post" action="<?= e(url('conta/sessoes')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair dos outros aparelhos</span><?= icon('seta') ?></button></form>
     <form method="post" action="<?= e(url('sair')) ?>"><?= csrf_field() ?><button type="submit" class="menu-item"><?= icon('sair') ?><span>Sair</span></button></form>

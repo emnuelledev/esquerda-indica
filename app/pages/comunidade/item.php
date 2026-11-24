@@ -59,4 +59,5 @@ render('comunidade/item', [
     'iniciativa' => $iniciativa,
     'iniciativas' => $iniciativas,
     'eventos' => $eventos,
+    'chamadas' => $item['status'] === 'publicado' ? chamadas_do_item($tipo, (int)$x['id']) : [],
 ]);

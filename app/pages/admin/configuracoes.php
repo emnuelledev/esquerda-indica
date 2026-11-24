@@ -7,6 +7,8 @@ if (is_post()) {
         'edicao_intervalo_horas' => max(1, min(720, (int)input('edicao_intervalo_horas'))),
         'edicoes_padrao'         => max(0, min(99, (int)input('edicoes_padrao'))),
         'vagas_ativas'           => input('vagas_ativas') ? '1' : '0',
+        'recomendacoes_ativas'   => input('recomendacoes_ativas') ? '1' : '0',
+        'voluntariado_ativo'     => input('voluntariado_ativo') ? '1' : '0',
         'vagas_limite_padrao'    => max(0, min(50, (int)input('vagas_limite_padrao'))),
         'vagas_validade_dias'    => max(1, min(365, (int)input('vagas_validade_dias'))),
         'cadastro_confirmar_email' => input('cadastro_confirmar_email') ? '1' : '0',

@@ -21,6 +21,20 @@
   </section>
 
   <section class="form-bloco">
+    <h2 class="form-bloco-titulo">Participação dos membros</h2>
+    <label class="chave-linha">
+      <span><strong>Recomendações nos perfis</strong><br><span class="texto-fraco texto-pequeno">Membros escrevem sobre o serviço de outros. Cada recomendação passa pela moderação antes de aparecer. Desligado, nada aparece e as já publicadas ficam guardadas.</span></span>
+      <input type="checkbox" name="recomendacoes_ativas" value="1"<?= cfg('recomendacoes_ativas') === '1' ? ' checked' : '' ?>>
+      <span class="chave" aria-hidden="true"></span>
+    </label>
+    <label class="chave-linha">
+      <span><strong>Mutirões e voluntariado</strong><br><span class="texto-fraco texto-pequeno">Iniciativas e organizações pedem voluntários, com análise da equipe. Só funciona com a Comunidade ligada.</span></span>
+      <input type="checkbox" name="voluntariado_ativo" value="1"<?= cfg('voluntariado_ativo') === '1' ? ' checked' : '' ?>>
+      <span class="chave" aria-hidden="true"></span>
+    </label>
+  </section>
+
+  <section class="form-bloco">
     <h2 class="form-bloco-titulo">Vagas de emprego</h2>
     <label class="chave-linha">
       <span><strong>Vagas ligadas no site</strong><br><span class="texto-fraco texto-pequeno">Desligado, a aba Vagas some e ninguém publica. As vagas ficam guardadas.</span></span>

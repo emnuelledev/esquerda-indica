@@ -65,3 +65,7 @@ $nada = !$lista && !$noticias && !array_filter($filas, fn($f) => $f['total'] > 0
   <p>Quando uma publicação sua for analisada ou um pedido for respondido, o aviso aparece aqui.</p>
 </section>
 <?php endif; ?>
+
+<section class="secao">
+  <a class="botao botao-secundario botao-bloco" href="<?= e(url('avisos/preferencias')) ?>"><?= icon('ajustes') ?> Escolher o que aparece no sino</a>
+</section>

@@ -28,6 +28,18 @@ $rotulos = [
         <b><?= numero($secoes[$tipo]['total']) ?></b>
       </a>
     <?php endforeach; ?>
+    <?php if (voluntariado_ativo()): ?>
+      <a class="com-tipo" href="<?= e(url('voluntariado')) ?>">
+        <?= icon('maos') ?>
+        <span><strong>Mutirões e voluntariado</strong><small>Onde a rede precisa de mãos agora</small></span>
+        <b><?= numero($chamadasAbertas) ?></b>
+      </a>
+    <?php endif; ?>
+    <a class="com-tipo" href="<?= e(url('comunidade/agenda')) ?>">
+      <?= icon('calendario') ?>
+      <span><strong>Agenda do mês</strong><small>Calendário com os eventos por cidade e tema</small></span>
+      <?= icon('seta') ?>
+    </a>
   </nav>
 </section>
 <?php endif; ?>

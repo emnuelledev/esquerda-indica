@@ -55,6 +55,14 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
 </div>
 <?php if ($encerrado): ?>
   <div class="secao" style="padding-top:16px"><div class="aviso"><?= icon('relogio') ?><p>Este evento já aconteceu. A página fica como registro.</p></div></div>
+<?php elseif ($status === 'publicado'): ?>
+  <div class="secao" style="padding-top:16px">
+    <div class="botoes">
+      <?php partial('salvar', ['u' => $u, 'tipo' => 'evento', 'id' => (int)$x['id']]); ?>
+      <a class="botao botao-secundario" href="<?= e(url($t['rota'] . '/' . $x['id'] . '/agenda.ics')) ?>" download><?= icon('calendario') ?>Pôr na agenda</a>
+    </div>
+    <?php if ($u): ?><p class="campo-ajuda" style="margin-top:8px">Salvo, o evento gera um lembrete no sino um dia antes.</p><?php endif; ?>
+  </div>
 <?php endif; ?>
 <?php else: ?>
 <div class="vaga-fatos">
@@ -65,6 +73,13 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
 <?php endif; ?>
 
 <section class="bloco-info"><h2>Sobre</h2><p><?= e($x['descricao']) ?></p></section>
+
+<?php if (!empty($chamadas)): ?>
+  <section class="bloco-info">
+    <h2>Precisa de ajuda</h2>
+    <div class="com-lista"><?php foreach ($chamadas as $c) partial('voluntariado/cartao', ['c' => $c]); ?></div>
+  </section>
+<?php endif; ?>
 
 <?php if ($organizacao): ?>
   <section class="bloco-info">
@@ -131,8 +146,14 @@ if (!empty($x['telefone_publico'])) $contatos[] = ['telefone', fmt_telefone($x['
       <a class="botao botao-secundario" href="<?= e(comunidade_url_edicao($tipo, (int)$x['id'])) ?>"><?= icon('editar') ?> Editar</a>
       <a class="botao botao-secundario" href="<?= e(url('conta/publicacoes', ['ver' => $tipo])) ?>"><?= icon('caixa') ?> Minhas publicações</a>
     <?php endif; ?>
+    <?php if ($podeEditar && $status === 'publicado' && !$evento && voluntariado_ativo()): ?>
+      <a class="botao botao-secundario" href="<?= e(url('conta/voluntariado/nova', [$tipo => $x['id']])) ?>"><?= icon('maos') ?> Pedir voluntários</a>
+    <?php endif; ?>
     <?php if ($status === 'publicado'): ?>
-      <button type="button" class="botao botao-secundario" aria-label="Compartilhar" data-compartilhar="<?= e(url_absoluta($t['rota'] . '/' . $x['id'])) ?>" data-titulo="<?= e($x['nome']) ?>" data-texto="<?= e($x['nome'] . ' na Comunidade do Esquerda Indica:') ?>"><?= icon('compartilhar') ?> Compartilhar</button>
+      <?php if (!$evento): partial('salvar', ['u' => $u, 'tipo' => $tipo, 'id' => (int)$x['id']]); endif; ?>
+      <?php partial('compartilhar', [
+          'texto' => $evento && !$encerrado ? $x['nome'] . ', ' . evento_horario_curto($x) . ' em ' . date('d/m', strtotime(evento_no_fuso($x['inicio_em'], (string)$x['fuso'])[0])) . '. Veja no Esquerda Indica:' : $x['nome'] . ' na Comunidade do Esquerda Indica:',
+          'endereco' => url_absoluta($t['rota'] . '/' . $x['id']), 'titulo' => $x['nome']]); ?>
     <?php endif; ?>
   </div>
 </div>

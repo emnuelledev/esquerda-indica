@@ -58,6 +58,9 @@ $cta = ['whatsapp' => ['whatsapp', 'Candidatar pelo WhatsApp'], 'email' => ['ema
     <?php if ($visivel): ?>
       <a class="botao botao-primario" style="flex:3" href="<?= e(vaga_link_contato($v)) ?>" target="_blank" rel="noopener"><?= icon($cta[0]) ?> <?= e($cta[1]) ?></a>
     <?php endif; ?>
+    <?php if ($visivel): ?>
+      <a class="botao botao-secundario botao-whatsapp" style="flex:1" aria-label="Enviar vaga no WhatsApp" href="<?= e(link_whatsapp_compartilhar('Vaga: ' . $v['titulo'] . ' em ' . nome_exibicao($v) . ' (' . vaga_local($v) . '). Veja no Esquerda Indica:', $link)) ?>" target="_blank" rel="noopener noreferrer"><?= icon('whatsapp') ?></a>
+    <?php endif; ?>
     <button type="button" class="botao botao-secundario" style="flex:1" aria-label="Compartilhar vaga" data-compartilhar="<?= e($link) ?>" data-titulo="<?= e($v['titulo']) ?>" data-texto="<?= e('Vaga: ' . $v['titulo'] . ' em ' . nome_exibicao($v) . ' (' . vaga_local($v) . '). Veja no app Esquerda Indica:') ?>"><?= icon('compartilhar') ?></button>
   </div>
 </div>

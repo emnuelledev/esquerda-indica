@@ -29,10 +29,20 @@ $msgWhats = 'Olá! Encontrei seu contato no app Esquerda Indica.';
 <?php if ($meu): ?>
   <div class="secao" style="padding-top:16px">
     <a class="botao botao-secundario botao-bloco" href="<?= e(url('conta')) ?>"><?= icon('editar') ?> Este é o seu perfil. Gerenciar</a>
+    <p class="centro texto-pequeno texto-fraco" style="margin-top:10px"><?= icon('olho') ?> <?= $visitas === 1 ? '1 visita' : numero($visitas) . ' visitas' ?> nos últimos 30 dias. Só você vê este número.</p>
   </div>
 <?php elseif ($admin): ?>
   <div class="secao" style="padding-top:16px">
     <a class="botao botao-secundario botao-bloco" href="<?= e(url('admin/usuarios/' . $p['id'])) ?>"><?= icon('admin') ?> Gerenciar no painel</a>
+  </div>
+<?php endif; ?>
+
+<?php if (!$meu && $p['status'] === 'ativo'): ?>
+  <div class="secao" style="padding-top:16px">
+    <div class="botoes botoes-indicar">
+      <?php partial('salvar', ['u' => $u, 'tipo' => 'perfil', 'id' => (int)$p['id']]); ?>
+      <?php partial('compartilhar', ['texto' => 'Indico ' . $nome . ', ' . servico_label($p) . ' em ' . local_label($p) . '. Contato no Esquerda Indica:', 'endereco' => $linkPerfil, 'titulo' => $nome, 'mais' => false]); ?>
+    </div>
   </div>
 <?php endif; ?>
 
@@ -75,5 +85,51 @@ $msgWhats = 'Olá! Encontrei seu contato no app Esquerda Indica.';
     <a class="dado" href="<?= e(url('p/' . $p['id'] . '/contato.vcf')) ?>"><?= icon('contato') ?><div><small>Agenda do celular</small><span>Salvar contato</span></div></a>
   </div>
 </section>
+
+<?php if (recomendacoes_ativas() && ($recomendacoes || $podeRecomendar || $minhaRecomendacao)): ?>
+<section class="bloco-info" id="recomendacoes">
+  <h2><?= $recomendacoes ? (count($recomendacoes) === 1 ? '1 recomendação' : count($recomendacoes) . ' recomendações') : 'Recomendações' ?></h2>
+  <?php foreach ($recomendacoes as $r): ?>
+    <figure class="recomendacao">
+      <blockquote><?= nl2br(e($r['texto'])) ?></blockquote>
+      <figcaption>
+        <a class="link" href="<?= e(url('p/' . $r['autor_id'])) ?>"><?= e(nome_exibicao(['empresa' => $r['autor_empresa'], 'responsavel' => $r['autor_nome']])) ?></a>,
+        <?= e(data_br($r['atualizado_em'] ?: $r['criado_em'])) ?>
+      </figcaption>
+      <?php if ($meu): ?>
+        <?php if ($r['denunciada_em']): ?>
+          <p class="campo-ajuda">Você pediu para a equipe rever esta recomendação.</p>
+        <?php else: ?>
+          <details class="recomendacao-denunciar">
+            <summary>Pedir para a equipe rever</summary>
+            <form method="post" action="<?= e(url('recomendacoes/denunciar')) ?>" class="form">
+              <?= csrf_field() ?>
+              <input type="hidden" name="id" value="<?= (int)$r['id'] ?>">
+              <div class="campo">
+                <label class="campo-rotulo" for="den-<?= (int)$r['id'] ?>">O que está errado?</label>
+                <textarea class="entrada" id="den-<?= (int)$r['id'] ?>" name="motivo" rows="3" maxlength="300" data-obrigatorio></textarea>
+              </div>
+              <button type="submit" class="botao botao-secundario botao-pequeno">Enviar para a equipe</button>
+            </form>
+          </details>
+        <?php endif; ?>
+      <?php endif; ?>
+    </figure>
+  <?php endforeach; ?>
+  <?php if (!$recomendacoes && !$meu): ?>
+    <p class="texto-fraco">Ninguém recomendou este perfil ainda.</p>
+  <?php endif; ?>
+  <?php if ($minhaRecomendacao && $minhaRecomendacao['status'] !== 'publicada'): ?>
+    <div class="aviso<?= $minhaRecomendacao['status'] === 'rejeitada' || $minhaRecomendacao['status'] === 'removida' ? ' aviso-vermelho' : '' ?>" style="margin-top:12px"><?= icon('info') ?><p>
+      <strong>Sua recomendação: <?= e(RECOMENDACAO_STATUS[$minhaRecomendacao['status']]) ?>.</strong>
+      <?php if ($minhaRecomendacao['status'] === 'pendente'): ?>A equipe confere antes de publicar.<?php endif; ?>
+      <?php if ($minhaRecomendacao['motivo']): ?>Motivo: <?= e($minhaRecomendacao['motivo']) ?><?php endif; ?>
+    </p></div>
+  <?php endif; ?>
+  <?php if ($podeRecomendar && ($minhaRecomendacao['status'] ?? '') !== 'removida'): ?>
+    <a class="botao botao-secundario botao-bloco" style="margin-top:12px" href="<?= e(url('p/' . $p['id'] . '/recomendar')) ?>"><?= icon('recomendar') ?> <?= $minhaRecomendacao ? 'Editar minha recomendação' : 'Recomendar este perfil' ?></a>
+  <?php endif; ?>
+</section>
+<?php endif; ?>
 
 <p class="centro texto-pequeno texto-fraco" style="padding:26px 16px 0">Na rede desde <?= e(data_br($p['criado_em'])) ?></p>
