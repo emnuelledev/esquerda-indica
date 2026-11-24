@@ -95,6 +95,14 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
 
 **Avisos**
 - Sino ao lado da foto do perfil: publicação aprovada ou recusada, representação decidida, pedido de alteração respondido e notícias novas da Central. Para a equipe, o que chegou nas filas de moderação e curadoria.
+- Lembrete um dia antes dos eventos salvos e dos mutirões com inscrição. Cada pessoa escolhe o que aparece no sino.
+
+**Participação**
+- Salvar perfis, eventos, iniciativas, organizações e chamadas para ver depois.
+- Recomendações nos perfis, publicadas só depois da moderação.
+- Enviar no WhatsApp com texto pronto e pôr eventos na agenda do celular (`.ics`).
+- Agenda do mês da Comunidade, por tema e cidade.
+- Mutirões e vagas de voluntariado das iniciativas e organizações, com inscrição pelo app.
 
 **Tela inicial**
 - Atalhos para a Comunidade e a Central Política, com o número de notícias novas.
@@ -111,6 +119,8 @@ O app funciona no navegador, mas foi pensado para o celular: dá para instalar n
 - Planos com preço e limite de vagas, atribuídos manualmente enquanto a cobrança não está ligada.
 - Configurações gerais: regra de edição do perfil, vagas ligadas ou desligadas, limite padrão e validade das vagas.
 - Moderação da Comunidade: fila de análise, antes e depois das alterações, aprovação, rejeição com motivo, representantes de organizações, arquivamento e histórico de decisões.
+- Moderação das recomendações e das chamadas de voluntariado.
+- Números da rede: cadastros por semana, tempo da moderação, perfis mais vistos e fontes da Central.
 
 <p align="center">
   <img src="docs/telas/07-admin-painel.png" width="230" alt="Painel da administração">

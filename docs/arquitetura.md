@@ -282,6 +282,14 @@ A Central Política tem três arquivos: `app/lib/central_coleta.php` (cliente HT
 
 O sino do topo vem de `app/lib/avisos.php`. Avisos pessoais são gravados por `avisar($uid, $tipo, $texto, $link)` na hora da decisão (os tipos ficam em `AVISOS_TIPOS`, e o link é um caminho sem a base, passado para `url()` na tela). Notícias novas da Central e filas da equipe não são gravadas por pessoa: `avisos_resumo($u)` conta na hora o que chegou depois da última visita (`avisos_vistos`), olhando no máximo 7 dias para trás. Abrir `/avisos` chama `avisos_marcar_vistos()`. `avisar()` nunca interrompe a ação que o chamou: sem a migração, o aviso só não é gravado.
 
+Canais opcionais (`AVISOS_CANAIS`) podem ser desligados pela pessoa em `/avisos/preferencias` e ficam em `avisos_preferencias`, com uma linha só para o que foi mudado. Um tipo de aviso com a chave `canal` em `AVISOS_TIPOS` não é gravado quando o canal está desligado (`avisos_quer()`). Os lembretes de evento e de mutirão são criados por `lembretes_gerar()`, chamada quando o sino é montado: a marca `lembrado_em` é gravada antes do aviso, numa atualização condicionada, para não avisar duas vezes.
+
+### Engajamento e voluntariado
+
+`app/lib/engajamento.php` reúne salvos (`favoritos`, um tipo e um id por linha, sem chave estrangeira para o item: o que sai do ar só some da lista), recomendações (`recomendacoes`, sempre com moderação antes de aparecer), visitas aos perfis (`perfil_visitas`, um total por dia, sem guardar quem visitou), o arquivo de calendário (`ics_montar()`, em UTC, com linhas dobradas em 75 bytes) e o link de compartilhar no WhatsApp. Os botões ficam nas partes `views/salvar.php` e `views/compartilhar.php`.
+
+`app/lib/voluntariado.php` cuida das chamadas: só quem pode editar uma iniciativa ou organização publicada abre uma (`chamada_pode_gerir()`), toda chamada nova ou alterada volta para `pendente`, e a visibilidade (`CHAMADA_VISIVEL` no SQL, `chamada_visivel()` no PHP, com a mesma regra) depende do status, da data e de o item dono estar publicado. A inscrição trava a linha da chamada (`FOR UPDATE`) para as vagas não passarem do limite.
+
 ### Testes
 
 `php bin/testes.php` roda os arquivos `tests/*_test.php` num banco separado, configurado em `db_teste` no `app/config.php`. O nome desse banco precisa terminar em `_teste`, porque ele é apagado e recriado a cada execução. Os testes usam só `teste()`, `confere()`, `igual()` e `lanca()`, definidos no próprio `bin/testes.php`. Para testar pelo navegador, `http()`, `logar()` e `csrf()` sobem o app num servidor embutido do PHP (`tests/servidor.php`) ligado ao mesmo banco de teste.

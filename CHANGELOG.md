@@ -194,6 +194,27 @@ Nasceu com o nome de trabalho **Profissionais Progressistas**, para substituir a
 - Cliente HTTP próprio contra SSRF: só domínios permitidos, só IPs públicos, conexão fixada no IP conferido, redirecionamentos conferidos de novo e limites de tamanho e tempo.
 - XML lido sem entidades externas, e conteúdo externo sempre tratado como texto puro.
 
+## [Em desenvolvimento] 0.8.0: salvos, recomendações, agenda e voluntariado
+
+### Adicionado
+- **Salvos**: perfis, eventos, iniciativas, organizações e chamadas de voluntariado ganham o botão Salvar. A lista fica em Minha conta, Salvos, e esconde o que saiu do ar sem apagar.
+- **Lembrete de evento**: um aviso no sino um dia antes dos eventos salvos e dos mutirões em que a pessoa se inscreveu. Cada lembrete sai uma vez só.
+- **Pôr na agenda**: eventos e mutirões com data baixam um arquivo `.ics` que abre na agenda do celular, com alarme 2 horas antes. Não usa serviço externo.
+- **Recomendações nos perfis**: membros escrevem de 20 a 600 caracteres, sem links, sobre o serviço de outro membro. Tudo passa pela moderação antes de aparecer, e editar manda de novo para a análise. A pessoa do perfil pode pedir para a equipe rever uma recomendação publicada. Quem escreveu pode apagar quando quiser.
+- **O que aparece no sino**: a pessoa desliga notícias da Central, lembretes, recomendações recebidas, inscrições nas suas chamadas e, na equipe, as tarefas das filas. Avisos sobre o que a própria pessoa enviou não desligam.
+- **Enviar no WhatsApp** em perfis ("Indico..."), eventos, iniciativas, organizações, vagas, chamadas e notícias da Central, com o texto e o link prontos.
+- **Agenda do mês** na Comunidade: calendário com os eventos publicados, filtros por tema, estado e cidade, e a lista do dia logo abaixo.
+- **Números da rede** para a administração: cadastros por semana, tempo médio da moderação, perfis mais vistos e fontes mais publicadas na Central, com tabela para leitores de tela.
+- **Visitas ao perfil**: contadas por dia e por sessão, sem guardar quem visitou. A pessoa vê quantas visitas teve nos últimos 30 dias, e só ela.
+- **Mutirões e voluntariado**: quem mantém uma iniciativa ou organização publicada pede voluntários, com data ou de forma contínua, vagas opcionais e prazo de inscrição. A equipe analisa antes de abrir. Inscrição com um clique, e quem organiza vê nome, perfil e WhatsApp de quem se inscreveu (a pessoa é avisada disso antes). Vagas cheias fecham sozinhas, e a chamada sai do ar quando a data passa.
+- Filas de recomendações e de voluntariado no painel e no sino da equipe.
+- Chaves no painel para ligar e desligar recomendações e voluntariado.
+- Migração `0006_engajamento.sql`, só com tabelas novas, e `database/reverter/0006_engajamento.sql` para desenvolvimento.
+
+### Alterado
+- A limpeza diária apaga visitas com mais de 400 dias, inscrições de chamadas fechadas há mais de um ano e salvos de itens que não existem mais.
+- O cache do app instalado passa para `ei-v7`.
+
 ## [Em desenvolvimento] 0.7.0: avisos e atalhos
 
 ### Adicionado
