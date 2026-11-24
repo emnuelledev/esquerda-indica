@@ -6,7 +6,11 @@
  *  1. Avisos pessoais (tabela avisos), gravados por avisar() quando algo acontece com a pessoa:
  *     publicação aprovada, rejeitada, arquivada ou restaurada, representação decidida, pedido de alteração respondido.
  *  2. Notícias novas da Central Política, contadas na hora a partir da última visita (avisos_vistos).
- *  3. Tarefas da equipe (moderação da Comunidade, pedidos de alteração e fila da curadoria), também contadas na hora.
+ *  3. Tarefas da equipe (moderação da Comunidade, pedidos de alteração, recomendações, voluntariado e curadoria),
+ *     também contadas na hora.
+ *
+ * Alguns canais podem ser desligados pela pessoa (avisos_preferencias). Os avisos sobre o que ela mesma
+ * publicou ou pediu não podem: são respostas a algo que ela enviou.
  *
  * Abrir /avisos marca tudo como visto. Nada aqui pode quebrar a ação que gerou o aviso: se a tabela ainda
  * não existe (antes da migração), os avisos simplesmente não aparecem.
@@ -19,6 +23,21 @@ const AVISOS_TIPOS = [
     'publicacao_restaurada' => ['icone' => 'check', 'rotulo' => 'Publicação de volta ao ar'],
     'representacao'        => ['icone' => 'predio', 'rotulo' => 'Representação'],
     'pedido'               => ['icone' => 'editar', 'rotulo' => 'Pedido de alteração'],
+    'lembrete'             => ['icone' => 'calendario', 'rotulo' => 'Lembrete', 'canal' => 'lembretes'],
+    'recomendacao_recebida' => ['icone' => 'recomendar', 'rotulo' => 'Nova recomendação', 'canal' => 'recomendacoes'],
+    'recomendacao_decidida' => ['icone' => 'recomendar', 'rotulo' => 'Sua recomendação'],
+    'chamada_decidida'     => ['icone' => 'maos', 'rotulo' => 'Sua chamada de voluntariado'],
+    'chamada_inscricao'    => ['icone' => 'maos', 'rotulo' => 'Nova inscrição', 'canal' => 'voluntariado'],
+    'chamada_encerrada'    => ['icone' => 'maos', 'rotulo' => 'Chamada encerrada'],
+];
+
+/** Canais que a pessoa pode desligar em /avisos/preferencias. */
+const AVISOS_CANAIS = [
+    'central'       => ['rotulo' => 'Novidades da Central Política', 'ajuda' => 'Notícias publicadas desde a sua última visita.'],
+    'lembretes'     => ['rotulo' => 'Lembretes de eventos e mutirões', 'ajuda' => 'Um dia antes dos eventos que você salvou e dos mutirões em que se inscreveu.'],
+    'recomendacoes' => ['rotulo' => 'Recomendações no seu perfil', 'ajuda' => 'Quando uma recomendação nova é publicada no seu perfil.'],
+    'voluntariado'  => ['rotulo' => 'Inscrições nas suas chamadas', 'ajuda' => 'Quando alguém se inscreve num mutirão ou voluntariado que você abriu.'],
+    'equipe'        => ['rotulo' => 'Tarefas da equipe', 'ajuda' => 'O que chegou nas filas de moderação e curadoria.'],
 ];
 
 /** Até quando olhar para trás na primeira visita (sem registro em avisos_vistos). */
@@ -29,12 +48,62 @@ function avisar(?int $uid, string $tipo, string $texto, ?string $link = null): v
 {
     if (!$uid || !isset(AVISOS_TIPOS[$tipo])) return;
     try {
+        $canal = AVISOS_TIPOS[$tipo]['canal'] ?? null;
+        if ($canal && !avisos_quer($uid, $canal)) return;
         q('INSERT INTO avisos (usuario_id, tipo, texto, link) VALUES (?, ?, ?, ?)',
             [$uid, $tipo, mb_substr(trim($texto), 0, 500), $link !== null ? mb_substr($link, 0, 255) : null]);
         avisos_resumo(null, true);
     } catch (Throwable $e) {
         // Banco ainda sem a migração 0005: segue sem aviso
     }
+}
+
+/** Canais desligados da pessoa, guardados por requisição. */
+function avisos_desligados(int $uid, bool $limpar = false): array
+{
+    static $cache = [];
+    if ($limpar) { unset($cache[$uid]); return []; }
+    if (!isset($cache[$uid])) {
+        try {
+            $cache[$uid] = array_column(all('SELECT canal FROM avisos_preferencias WHERE usuario_id = ? AND ativo = 0', [$uid]), 'canal');
+        } catch (Throwable $e) {
+            $cache[$uid] = []; // Banco ainda sem a migração 0006
+        }
+    }
+    return $cache[$uid];
+}
+
+/** A pessoa quer receber avisos deste canal? Sem preferência gravada, quer. */
+function avisos_quer(int $uid, string $canal): bool
+{
+    return !in_array($canal, avisos_desligados($uid), true);
+}
+
+/** Canais que aparecem na tela de preferências para esta pessoa. */
+function avisos_canais_da_pessoa(array $u): array
+{
+    $canais = [];
+    foreach (AVISOS_CANAIS as $k => $c) {
+        if ($k === 'central' && !central_ativa()) continue;
+        if ($k === 'equipe' && !avisos_equipe($u)) continue;
+        if ($k === 'recomendacoes' && (!recomendacoes_ativas() || ($u['papel'] ?? '') !== 'usuario')) continue;
+        if ($k === 'lembretes' && !comunidade_ativa()) continue;
+        if ($k === 'voluntariado' && !voluntariado_ativo()) continue;
+        $canais[$k] = $c;
+    }
+    return $canais;
+}
+
+/** Grava as escolhas da tela de preferências. $ligados: canais marcados. */
+function avisos_salvar_preferencias(array $u, array $ligados): void
+{
+    $uid = (int)$u['id'];
+    foreach (array_keys(avisos_canais_da_pessoa($u)) as $canal) {
+        q('INSERT INTO avisos_preferencias (usuario_id, canal, ativo) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE ativo = VALUES(ativo)',
+            [$uid, $canal, in_array($canal, $ligados, true) ? 1 : 0]);
+    }
+    avisos_desligados($uid, true);
+    avisos_resumo(null, true);
 }
 
 /** Quando a pessoa viu os avisos pela última vez (limitado à janela, para não contar o passado todo). */
@@ -52,6 +121,8 @@ function avisos_equipe(array $u): array
     if (pode_moderar($u)) {
         $filas[] = 'comunidade';
         $filas[] = 'pedidos';
+        if (recomendacoes_ativas()) $filas[] = 'recomendacoes';
+        if (voluntariado_ativo()) $filas[] = 'voluntariado';
     }
     if (central_ativa() && pode_editar_midia($u)) $filas[] = 'curadoria';
     return $filas;
@@ -72,11 +143,12 @@ function avisos_resumo(?array $u, bool $limpar = false): array
 
     $r = $vazio;
     try {
+        lembretes_gerar($uid);
         $r['pessoais'] = (int)val('SELECT COUNT(*) FROM avisos WHERE usuario_id = ? AND lido_em IS NULL', [$uid]);
-        if (central_ativa()) {
+        if (central_ativa() && avisos_quer($uid, 'central')) {
             $r['central'] = (int)val("SELECT COUNT(*) FROM cp_noticias WHERE status = 'publicada' AND publicado_em > ?", [avisos_desde($uid, 'central')]);
         }
-        $filas = avisos_equipe($u);
+        $filas = avisos_quer($uid, 'equipe') ? avisos_equipe($u) : [];
         if ($filas) {
             $desde = avisos_desde($uid, 'equipe');
             foreach (avisos_filas($filas, $desde) as $f) $r['equipe'] += $f['novos'];
@@ -104,6 +176,21 @@ function avisos_filas(array $filas, string $desde): array
             'rotulo' => 'Pedidos de alteração de perfil', 'link' => url('admin/solicitacoes'), 'icone' => 'editar',
             'total' => (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente'"),
             'novos' => (int)val("SELECT COUNT(*) FROM solicitacoes WHERE status = 'pendente' AND criado_em > ?", [$desde]),
+        ];
+    }
+    if (in_array('recomendacoes', $filas, true)) {
+        $saida[] = [
+            'rotulo' => 'Recomendações para revisar', 'link' => url('admin/recomendacoes'), 'icone' => 'recomendar',
+            'total' => recomendacoes_pendencias(),
+            'novos' => (int)val("SELECT COUNT(*) FROM recomendacoes WHERE (status = 'pendente' AND COALESCE(atualizado_em, criado_em) > ?)
+                OR (status = 'publicada' AND denunciada_em > ?)", [$desde, $desde]),
+        ];
+    }
+    if (in_array('voluntariado', $filas, true)) {
+        $saida[] = [
+            'rotulo' => 'Chamadas de voluntariado', 'link' => url('admin/voluntariado'), 'icone' => 'maos',
+            'total' => chamadas_pendencias(),
+            'novos' => (int)val("SELECT COUNT(*) FROM chamadas WHERE status = 'pendente' AND enviado_em > ?", [$desde]),
         ];
     }
     if (in_array('curadoria', $filas, true)) {

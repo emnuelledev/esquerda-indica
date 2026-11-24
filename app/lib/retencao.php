@@ -92,6 +92,21 @@ function limpeza_retencao(?int $dias = null): array
         // Banco ainda sem os avisos
     }
 
+    // 7. Engajamento: visitas com mais de 400 dias, inscrições de chamadas fechadas há mais de 1 ano
+    //    e salvos de itens que não existem mais
+    $r['engajamento'] = 0;
+    try {
+        $r['engajamento'] += q('DELETE FROM perfil_visitas WHERE dia < CURDATE() - INTERVAL 400 DAY')->rowCount();
+        $r['engajamento'] += q("DELETE i FROM chamada_inscricoes i JOIN chamadas ch ON ch.id = i.chamada_id
+            WHERE COALESCE(ch.quando_em, ch.atualizado_em, ch.criado_em) < NOW() - INTERVAL 365 DAY
+              AND (ch.status IN ('encerrada','removida','rejeitada') OR ch.quando_em IS NOT NULL)")->rowCount();
+        foreach (['perfil' => 'usuarios', 'evento' => 'eventos', 'iniciativa' => 'iniciativas', 'organizacao' => 'organizacoes', 'chamada' => 'chamadas'] as $tipo => $tabela) {
+            $r['engajamento'] += q("DELETE f FROM favoritos f LEFT JOIN $tabela t ON t.id = f.alvo_id WHERE f.tipo = ? AND t.id IS NULL", [$tipo])->rowCount();
+        }
+    } catch (Throwable $e) {
+        // Banco ainda sem a migração 0006
+    }
+
     if (array_sum($r) > 0) {
         historico(null, null, 'retencao', 'Limpeza de dados conforme o prazo de retenção', $r + ['prazo_dias' => $dias], 'sistema');
     }

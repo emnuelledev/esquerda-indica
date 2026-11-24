@@ -367,4 +367,6 @@ const ACOES_HISTORICO = [
     'permissao'         => 'Permissões',
     'comunidade'        => 'Comunidade',
     'comunidade_moderacao' => 'Comunidade moderada',
+    'recomendacao'      => 'Recomendação moderada',
+    'voluntariado'      => 'Voluntariado moderado',
 ];

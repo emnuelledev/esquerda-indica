@@ -940,8 +940,9 @@ function comunidade_where(string $tipo, array $f, string $alias = 'x'): array
         $p[] = (int)$f['categoria'];
     }
     if ($tipo === 'evento') {
-        // Próximos (inclui os que estão acontecendo) ou encerrados, que continuam consultáveis como histórico
-        $w[] = (($f['ver'] ?? '') === 'encerrados' ? '' : 'NOT ') . evento_sql_encerrado($alias);
+        // Próximos (inclui os que estão acontecendo) ou encerrados, que continuam consultáveis como histórico.
+        // 'todos' (agenda do mês) não filtra por isso: o período vem da própria agenda.
+        if (($f['ver'] ?? '') !== 'todos') $w[] = (($f['ver'] ?? '') === 'encerrados' ? '' : 'NOT ') . evento_sql_encerrado($alias);
         if (!empty($f['modalidade']) && isset(EVENTO_MODALIDADES[$f['modalidade']])) {
             $w[] = "$alias.modalidade = ?";
             $p[] = $f['modalidade'];

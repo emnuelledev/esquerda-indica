@@ -46,6 +46,8 @@ require APP_DIR . '/lib/central_coleta.php';
 require APP_DIR . '/lib/central_legis.php';
 require APP_DIR . '/lib/central.php';
 require APP_DIR . '/lib/avisos.php';
+require APP_DIR . '/lib/engajamento.php';
+require APP_DIR . '/lib/voluntariado.php';
 
 if (PHP_SAPI !== 'cli') {
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')

@@ -28,6 +28,9 @@ const CONFIG_PADRAO = [
     'central_ativa'            => '1',
     'central_publica'          => '1',
     'central_retencao_dias'    => '365', // notícias rejeitadas ou arquivadas e registros de coleta
+    // Engajamento
+    'recomendacoes_ativas'     => '1',   // recomendações nos perfis, publicadas depois da moderação
+    'voluntariado_ativo'       => '1',   // mutirões e vagas de voluntariado (depende da Comunidade ligada)
 ];
 
 /** Cache das configurações, compartilhado por cfg() e cfg_salvar(). */

@@ -15,4 +15,5 @@ echo date('Y-m-d H:i:s') . ' limpeza: '
     . $r['registros_vencidos'] . ' registro(s) vencido(s), '
     . $r['imagens_comunidade'] . ' imagem(ns) da Comunidade, '
     . $r['central'] . ' registro(s) da Central Política, '
-    . $r['avisos'] . " aviso(s) antigo(s).\n";
+    . $r['avisos'] . ' aviso(s) antigo(s), '
+    . $r['engajamento'] . " registro(s) de visitas, inscrições e salvos.\n";
