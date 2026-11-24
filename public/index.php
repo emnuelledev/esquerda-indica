@@ -22,6 +22,7 @@ $rotas = [
     '/confirmar-email'           => 'confirmar_email',
     '/confirmar-email/reenviar'  => 'confirmar_reenviar',
     '/conta/sessoes'             => 'conta_sessoes',
+    '/avisos'                    => 'avisos',
     '/sair'                      => 'sair',
     '/esqueci-senha'             => 'esqueci_senha',
     '/redefinir-senha'           => 'redefinir_senha',

@@ -42,7 +42,10 @@ $pendentesAdmin = ($u && $u['papel'] === 'admin') ? (int)val("SELECT COUNT(*) FR
     <?php endif; ?>
     <div class="topo-acoes">
       <?= $topoAcoes ?? '' ?>
-      <?php if ($u && empty($voltar)): ?>
+      <?php if ($u && empty($voltar)): $sino = avisos_resumo($u)['total']; ?>
+        <a class="topo-sino" href="<?= e(url('avisos')) ?>" aria-label="<?= $sino ? e("Avisos, $sino " . ($sino === 1 ? 'novo' : 'novos')) : 'Avisos' ?>">
+          <?= icon('sino') ?><?php if ($sino): ?><b class="topo-sino-selo"><?= e(avisos_selo($sino)) ?></b><?php endif; ?>
+        </a>
         <a class="topo-avatar" href="<?= e(url($u['papel'] === 'admin' ? 'admin' : 'conta')) ?>" aria-label="Minha conta">
           <?= avatar($u + ['empresa' => $u['empresa'] ?: $u['responsavel']], 'avatar-p') ?>
         </a>

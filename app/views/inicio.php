@@ -10,6 +10,27 @@ $primeiroNome = explode(' ', trim($u['responsavel']))[0];
   <a class="busca-rapida" href="<?= e(url('buscar')) ?>"><?= icon('buscar') ?><span>Buscar por serviço, cidade ou nome</span></a>
 </section>
 
+<?php $atalhoCom = comunidade_ativa(); $atalhoPol = central_ativa(); ?>
+<?php if ($atalhoCom || $atalhoPol): $novasCentral = $atalhoPol ? avisos_resumo($u)['central'] : 0; ?>
+<nav class="atalhos<?= $atalhoCom && $atalhoPol ? '' : ' atalhos-um' ?>" aria-label="Atalhos">
+  <?php if ($atalhoCom): ?>
+    <a class="atalho" href="<?= e(url('comunidade')) ?>">
+      <span class="atalho-icone"><?= icon('comunidade') ?></span>
+      <strong>Comunidade</strong>
+      <small>Iniciativas, organizações e eventos</small>
+    </a>
+  <?php endif; ?>
+  <?php if ($atalhoPol): ?>
+    <a class="atalho" href="<?= e(url('politica')) ?>">
+      <span class="atalho-icone"><?= icon('globo') ?></span>
+      <strong>Central Política</strong>
+      <small>Notícias, projetos de lei e votações</small>
+      <?php if ($novasCentral): ?><b class="atalho-selo"><?= e(avisos_selo($novasCentral)) ?> <?= $novasCentral === 1 ? 'nova' : 'novas' ?></b><?php endif; ?>
+    </a>
+  <?php endif; ?>
+</nav>
+<?php endif; ?>
+
 <?php if ($recentes): ?>
 <section class="secao">
   <div class="secao-cabeca">

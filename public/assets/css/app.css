@@ -974,3 +974,71 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 .cp-votacao-desc { font-size: 15px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .cp-tabela { overflow-x: auto; }
 .cp-tabela .tabela-dif th { width: auto; }
+
+/* ========== Avisos (sino no topo e página /avisos) ========== */
+
+.topo-sino {
+  position: relative; width: 42px; height: 42px;
+  display: grid; place-items: center; border-radius: 50%;
+  color: var(--preto); text-decoration: none;
+}
+.topo-sino:hover, .topo-sino:focus-visible { background: var(--nevoa); }
+.topo-sino .ic { width: 25px; height: 25px; }
+.topo-vermelho .topo-sino { color: var(--branco); }
+.topo-sino-selo {
+  position: absolute; top: 3px; right: 1px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--vermelho); color: var(--branco);
+  border: 2px solid var(--branco); border-radius: 10px;
+  font-size: 11px; line-height: 14px; text-align: center; font-weight: 800;
+}
+
+.aviso {
+  display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start;
+  padding: 14px 0; border-bottom: 1px solid var(--linha); text-decoration: none; color: var(--preto); min-width: 0;
+}
+.aviso:last-child { border-bottom: 0; }
+.aviso-icone { width: 40px; height: 40px; border-radius: 50%; background: var(--nevoa); display: grid; place-items: center; }
+.aviso-icone .ic { width: 20px; height: 20px; color: var(--grafite); }
+.aviso-novo .aviso-icone { background: var(--vermelho-claro); }
+.aviso-novo .aviso-icone .ic { color: var(--vermelho); }
+.aviso-corpo { display: grid; gap: 3px; min-width: 0; }
+.aviso-rotulo { font-size: 13px; font-weight: 700; color: var(--grafite); display: flex; align-items: center; gap: 6px; }
+.aviso-novo .aviso-rotulo { color: var(--vermelho); }
+.aviso-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--vermelho); }
+.aviso-texto { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.aviso-novo .aviso-texto { font-weight: 600; }
+
+.avisos-filas { display: grid; gap: 10px; }
+.avisos-fila {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  border: 1.5px solid var(--linha); border-radius: var(--r-cartao); text-decoration: none; color: var(--preto);
+}
+.avisos-fila > .ic { width: 26px; height: 26px; color: var(--vermelho); flex: none; }
+.avisos-fila-texto { flex: 1; min-width: 0; }
+.avisos-fila-texto strong { display: block; font-weight: 800; }
+.avisos-fila-texto small { display: block; color: var(--grafite); font-size: 13px; }
+.avisos-numero {
+  min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px;
+  background: var(--vermelho); color: var(--branco); font-size: 12px; line-height: 24px; text-align: center; font-weight: 800;
+}
+
+/* ========== Atalhos na tela inicial ========== */
+
+.atalhos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 22px 16px 0; position: relative; }
+.atalhos-um { grid-template-columns: 1fr; }
+.atalho {
+  position: relative; display: grid; gap: 4px; align-content: start; min-width: 0;
+  padding: 14px; border-radius: var(--r-cartao); background: var(--vermelho-claro);
+  text-decoration: none; color: var(--preto);
+}
+.atalho:hover, .atalho:focus-visible { background: #FADADE; }
+.atalho-icone { width: 40px; height: 40px; border-radius: 12px; background: var(--branco); display: grid; place-items: center; margin-bottom: 6px; }
+.atalho-icone .ic { width: 24px; height: 24px; color: var(--vermelho); }
+.atalho strong { font-weight: 800; font-size: 17px; line-height: 1.15; font-variation-settings: "wdth" 80; }
+.atalho small { font-size: 13px; line-height: 1.35; color: var(--grafite); }
+.atalho-selo {
+  position: absolute; top: 12px; right: 12px;
+  padding: 2px 8px; border-radius: 10px; background: var(--vermelho); color: var(--branco);
+  font-size: 11px; font-weight: 800; line-height: 16px;
+}
