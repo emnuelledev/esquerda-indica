@@ -18,10 +18,12 @@ if (is_post()) {
             liberar_edicao((int)$s['usuario_id'], $extra);
         });
         historico((int)$s['usuario_id'], $label, 'solicitacao_ok', 'Pedido aprovado: ' . ($extra === 1 ? '1 alteração liberada' : "$extra alterações liberadas"), ['motivo' => $s['motivo'], 'resposta' => $resposta]);
+        avisar((int)$s['usuario_id'], 'pedido', 'Seu pedido de alteração foi aprovado: ' . ($extra === 1 ? '1 alteração liberada.' : "$extra alterações liberadas."), 'conta');
         flash('sucesso', 'Pedido aprovado. ' . ($extra === 1 ? 'Uma alteração foi liberada.' : "$extra alterações foram liberadas."));
     } else {
         q("UPDATE solicitacoes SET status = 'recusada', resposta = ?, resolvido_em = NOW(), resolvido_por = ? WHERE id = ?", [$resposta, usuario_atual()['id'], $s['id']]);
         historico((int)$s['usuario_id'], $label, 'solicitacao_nao', 'Pedido recusado', ['motivo' => $s['motivo'], 'resposta' => $resposta]);
+        avisar((int)$s['usuario_id'], 'pedido', 'Seu pedido de alteração não foi aprovado. Veja a resposta em Minha conta.', 'conta');
         flash('sucesso', 'Pedido recusado.');
     }
     redirect('admin/solicitacoes');

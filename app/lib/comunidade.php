@@ -476,6 +476,20 @@ function comunidade_aplicar_aprovacao(string $tipo, int $id, int $revisaoId, ?in
         ($moderadorId ? 'Aprovou' : 'Publicou automaticamente') . " {$t['artigo']} " . mb_strtolower($t['rotulo']) . " \"{$dados['nome']}\"",
         ['tipo' => $tipo, 'id' => $id, 'revisao' => $revisaoId, 'mudancas' => comunidade_diff($tipo, $item, $dados)],
         $moderadorId ? 'admin' : 'sistema');
+
+    // Aviso para quem enviou, quando foi uma pessoa da moderação que aprovou (publicação automática não avisa)
+    $autorRev = (int)val('SELECT autor_id FROM comunidade_revisoes WHERE id = ?', [$revisaoId]);
+    if ($moderadorId && $autorRev && $autorRev !== $moderadorId) {
+        avisar($autorRev, 'publicacao_aprovada', comunidade_aviso_texto($tipo, (string)$dados['nome'], 'aprovad', ' e já está no ar.'), $t['rota'] . '/' . $id);
+    }
+}
+
+/** Texto de aviso sobre uma publicação: "Sua iniciativa \"X\" foi aprovada e já está no ar." */
+function comunidade_aviso_texto(string $tipo, string $nome, string $participio, string $resto = ''): string
+{
+    $t = comunidade_tipo($tipo);
+    $g = $t['artigo'];
+    return ($g === 'a' ? 'Sua ' : 'Seu ') . mb_strtolower($t['rotulo']) . ' "' . mb_substr($nome, 0, 120) . '" foi ' . $participio . $g . ($resto !== '' ? $resto : '.');
 }
 
 /** Rejeita uma revisão pendente. A justificativa é obrigatória e fica visível para quem enviou. */
@@ -504,6 +518,10 @@ function comunidade_rejeitar(array $mod, int $revisaoId, string $justificativa):
         historico($autor ? (int)$autor['id'] : null, $autor ? label_usuario($autor) : null, 'comunidade_moderacao',
             "Rejeitou {$t['artigo']} " . mb_strtolower($t['rotulo']) . ' "' . ($rev['dados']['nome'] ?? '') . '"',
             ['tipo' => $tipo, 'id' => $id, 'revisao' => $revisaoId, 'justificativa' => $justificativa], 'admin');
+        if ($autor && (int)$autor['id'] !== (int)$mod['id']) {
+            avisar((int)$autor['id'], 'publicacao_rejeitada',
+                comunidade_aviso_texto($tipo, (string)($rev['dados']['nome'] ?? ''), 'recusad', '. Veja o motivo em Minhas publicações.'), 'conta/publicacoes');
+        }
     });
 }
 
@@ -525,6 +543,11 @@ function comunidade_arquivar(array $u, string $tipo, int $id, string $motivo = '
         historico((int)$item['cadastrado_por'] ?: null, null, $mod ? 'comunidade_moderacao' : 'comunidade',
             "Arquivou {$t['artigo']} " . mb_strtolower($t['rotulo']) . " \"{$item['nome']}\"" . ($motivo ? ": $motivo" : ''),
             ['tipo' => $tipo, 'id' => $id, 'motivo' => $motivo], $mod ? 'admin' : 'usuario');
+        // Só avisa quando foi a equipe que arquivou o conteúdo de outra pessoa
+        if ($item['cadastrado_por'] && (int)$item['cadastrado_por'] !== (int)$u['id']) {
+            avisar((int)$item['cadastrado_por'], 'publicacao_arquivada',
+                comunidade_aviso_texto($tipo, (string)$item['nome'], 'arquivad', $motivo !== '' ? ' pela equipe. Motivo: ' . $motivo : ' pela equipe.'), 'conta/publicacoes');
+        }
     });
 }
 
@@ -538,6 +561,10 @@ function comunidade_restaurar(array $mod, string $tipo, int $id): void
         q("UPDATE {$t['tabela']} SET status = 'publicado', arquivado_em = NULL, arquivado_motivo = NULL, atualizado_em = NOW() WHERE id = ?", [$id]);
         historico((int)$item['cadastrado_por'] ?: null, null, 'comunidade_moderacao',
             "Restaurou {$t['artigo']} " . mb_strtolower($t['rotulo']) . " \"{$item['nome']}\"", ['tipo' => $tipo, 'id' => $id], 'admin');
+        if ($item['cadastrado_por'] && (int)$item['cadastrado_por'] !== (int)$mod['id']) {
+            avisar((int)$item['cadastrado_por'], 'publicacao_restaurada',
+                comunidade_aviso_texto($tipo, (string)$item['nome'], 'restaurad', ' e voltou ao ar.'), $t['rota'] . '/' . $id);
+        }
     });
 }
 
@@ -1112,6 +1139,11 @@ function comunidade_decidir_representacao(array $mod, int $orgId, int $uid, stri
         $u = one('SELECT * FROM usuarios WHERE id = ?', [$uid]);
         historico($uid, $u ? label_usuario($u) : null, 'comunidade_moderacao',
             "$verbo a representação da organização \"{$m['nome']}\"", ['organizacao' => $orgId, 'decisao' => $decisao], 'admin');
+        $frase = ['confirmar' => 'foi confirmada. Agora você pode editar a organização.', 'recusar' => 'não foi confirmada pela equipe.', 'revogar' => 'foi encerrada pela equipe.'][$decisao];
+        if ($uid !== (int)$mod['id']) {
+            avisar($uid, 'representacao', 'Sua representação da organização "' . mb_substr((string)$m['nome'], 0, 120) . '" ' . $frase,
+                $decisao === 'confirmar' ? 'conta/organizacoes/' . $orgId : 'conta/publicacoes');
+        }
     });
 }
 
