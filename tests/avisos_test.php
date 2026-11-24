@@ -115,7 +115,7 @@ teste('avisos: filas da equipe dependem da permissão', function () {
 
     igual([], avisos_equipe($autor));
     igual(['curadoria'], avisos_equipe($editor));
-    igual(['comunidade', 'pedidos', 'curadoria'], avisos_equipe($admin));
+    igual(['comunidade', 'pedidos', 'recomendacoes', 'voluntariado', 'curadoria'], avisos_equipe($admin));
     avisos_resumo(null, true);
     igual(1, avisos_resumo($editor)['equipe'], 'editor vê só a curadoria');
     igual(2, avisos_resumo($admin)['equipe'], 'administração vê Comunidade e curadoria');

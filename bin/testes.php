@@ -82,7 +82,7 @@ function testes_limpar(): void
     foreach (['comunidade_revisoes', 'organizacao_membros', 'eventos', 'iniciativas', 'organizacoes', 'historico', 'vagas', 'solicitacoes',
         'email_tokens', 'senha_tokens', 'tentativas_login', 'limites_taxa', 'usuarios',
         'cp_evidencias', 'cp_afirmacoes', 'cp_decisoes', 'cp_noticias', 'cp_api_cache', 'cp_votacoes', 'cp_sincronizacoes', 'usuario_permissoes',
-        'avisos', 'avisos_vistos'] as $t) {
+        'avisos', 'avisos_vistos', 'favoritos', 'recomendacoes', 'avisos_preferencias', 'perfil_visitas', 'chamada_inscricoes', 'chamadas'] as $t) {
         db()->exec("DELETE FROM $t");
     }
     // Fontes criadas pelos testes (domínios .teste); as fontes da migração ficam
